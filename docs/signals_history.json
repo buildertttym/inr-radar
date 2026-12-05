@@ -3,7 +3,7 @@
  "GEV": "WAIT",
  "VST": "WAIT",
  "CEG": "WAIT",
- "BE": "EXTENDED",
+ "BE": "WAIT",
  "6501.T": "EXTENDED",
  "PWR": "EXTENDED",
  "IBE.MC": "BUY-ZONE",
@@ -25,6 +25,5 @@
  "IBM": "BUY-ZONE",
  "HON": "BUY-ZONE",
  "LAES": "EXTENDED",
- "ARQQ": "EXTENDED",
- "QNTM.L": "WAIT"
+ "ARQQ": "EXTENDED"
 }
