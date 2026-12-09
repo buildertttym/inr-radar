@@ -6,7 +6,7 @@
  "BE": "WAIT",
  "6501.T": "EXTENDED",
  "PWR": "WAIT",
- "IBE.MC": "BUY-ZONE (RSI hot)",
+ "IBE.MC": "BUY-ZONE",
  "ASML": "WAIT",
  "SNDK": "WAIT",
  "CRWD": "EXTENDED",
@@ -22,9 +22,9 @@
  "RGTI": "WAIT",
  "QBTS": "WAIT",
  "INFQ": "WAIT",
- "IBM": "BUY-ZONE",
+ "IBM": "BUY-ZONE (RSI hot)",
  "HON": "BUY-ZONE",
- "LAES": "EXTENDED",
+ "LAES": "SPECULATIVE",
  "ARQQ": "SPECULATIVE",
  "QNTM.L": "WAIT"
 }
