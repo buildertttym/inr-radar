@@ -4,7 +4,7 @@
  "VST": "WAIT",
  "CEG": "WAIT",
  "BE": "WAIT",
- "6501.T": "EXTENDED",
+ "6501.T": "BUY-ZONE",
  "PWR": "WAIT",
  "IBE.MC": "BUY-ZONE",
  "ASML": "WAIT",
@@ -14,7 +14,7 @@
  "ZS": "EXTENDED",
  "NET": "EXTENDED",
  "FTNT": "EXTENDED",
- "CHKP": "EXTENDED",
+ "CHKP": "BUY-ZONE",
  "S": "EXTENDED",
  "HO.PA": "BUY-ZONE (RSI hot)",
  "WCBR.L": "EXTENDED",
@@ -24,7 +24,7 @@
  "INFQ": "WAIT",
  "IBM": "BUY-ZONE (RSI hot)",
  "HON": "BUY-ZONE",
- "LAES": "SPECULATIVE",
- "ARQQ": "SPECULATIVE",
+ "LAES": "EXTENDED",
+ "ARQQ": "WAIT",
  "QNTM.L": "WAIT"
 }
