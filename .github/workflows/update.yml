@@ -16,7 +16,13 @@ on:
     - cron: "30 6 * * 1-5"
     - cron: "30 13 * * 1-5"
     - cron: "30 22 * * 1-5"
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "full = prices + fundamentals + news (~2 min), quick = prices only (~1 min)"
+        type: choice
+        options: [full, quick]
+        default: full
 
 permissions:
   contents: write
@@ -41,7 +47,9 @@ jobs:
         id: mode
         env:
           SCHEDULE: ${{ github.event.schedule }}
+          MODE: ${{ inputs.mode }}
         run: |
+          if [ "$MODE" = "quick" ]; then SCHEDULE="manual-quick"; fi
           case "$SCHEDULE" in
             "30 22 * * 1-5") echo "args=--email" >> "$GITHUB_OUTPUT"; echo "full=true" >> "$GITHUB_OUTPUT" ;;
             "30 6 * * 1-5"|"30 13 * * 1-5"|"") echo "args=" >> "$GITHUB_OUTPUT"; echo "full=true" >> "$GITHUB_OUTPUT" ;;

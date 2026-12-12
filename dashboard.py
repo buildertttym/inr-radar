@@ -17,10 +17,10 @@ stay on their device. Signals are research flags, not buy orders:
   WAIT        below 200DMA -> wait for reclaim or scale in 1/3 at a time
 ETFs, crypto, funds and indexes are judged on trend only. Not financial advice.
 """
-import os, sys, re, math, json, html, smtplib, urllib.request, datetime as dt
+import os, sys, re, math, json, html, smtplib, datetime as dt
 from concurrent.futures import ThreadPoolExecutor
 from email.mime.text import MIMEText
-import pandas as pd, yfinance as yf
+import pandas as pd, requests, yfinance as yf
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -329,8 +329,8 @@ def email(assets, changes):
 def previous_extras():
     """Quick mode: reuse fundamentals/news/holdings from the live site instead of re-fetching them."""
     try:
-        with urllib.request.urlopen(SITE.rstrip("/") + "/detail.json?t=" + str(int(NOW.timestamp())), timeout=30) as r:
-            prev = json.load(r)
+        r = requests.get(SITE.rstrip("/") + "/detail.json", params={"t": int(NOW.timestamp())}, timeout=30); r.raise_for_status()
+        prev = r.json()
         return {k: {"info": v.get("info", {}), "news": v.get("news", []), "holdings": v.get("holdings", [])} for k, v in prev.items()}
     except Exception as e:
         print("could not reuse the live deep-dive data:", e); return None
@@ -339,11 +339,13 @@ def main():
     quick = "--quick" in sys.argv
     U = universe()
     extras = previous_extras() if quick else None
-    if extras is None or any(tk not in extras for tk in U if U[tk]["kind"] == "S"):
+    if extras is None:
         if quick: print("falling back to a full build")
-        quick = False
+        quick, extras = False, {}
+    missing = [tk for tk in U if tk not in extras]  # quick mode: only symbols new since the last full build
+    if missing:
         with ThreadPoolExecutor(max_workers=6) as ex:
-            extras = dict(ex.map(lambda tk: fetch_extra(tk, U[tk]["kind"]), U))
+            extras.update(ex.map(lambda tk: fetch_extra(tk, U[tk]["kind"]), missing))
     assets, details, spy = load(U, extras)
     changes = changes_vs_last(assets, write=not quick)
     data = page_data(assets, spy, changes, "quick" if quick else "full")
