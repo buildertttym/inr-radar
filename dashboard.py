@@ -285,7 +285,7 @@ tr:last-child td {{ border-bottom:0 }}
 .add form {{ display:flex; gap:8px; flex-wrap:wrap }}
 .add input {{ flex:1 1 260px; min-width:0; font:14px var(--body); color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px }}
 .add input:focus-visible, .add button:focus-visible, .rm:focus-visible {{ outline:2px solid var(--accent); outline-offset:2px }}
-.add button {{ font:700 15px var(--display); color:#fff; background:var(--accent); border:0; border-radius:8px; padding:10px 18px; cursor:pointer; min-height:44px }}
+.add button {{ font:700 15px var(--display); color:var(--bg); background:var(--accent); border:0; border-radius:8px; padding:10px 18px; cursor:pointer; min-height:44px }}
 .add .hint {{ margin:0; font-size:12px; color:var(--muted) }}
 .add .msg {{ margin:0; font-size:13px }} .add .msg:empty {{ display:none }}
 .rm {{ font:600 16px var(--mono); color:var(--muted); background:none; border:1px solid var(--line); border-radius:6px; width:30px; height:30px; cursor:pointer }}
