@@ -108,5 +108,6 @@
  "AWK": "BUY-ZONE",
  "DE": "BUY-ZONE",
  "CTVA": "WAIT",
- "PHO": "BUY-ZONE"
+ "PHO": "BUY-ZONE",
+ "VOO": "WAIT"
 }
