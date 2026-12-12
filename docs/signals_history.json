@@ -110,5 +110,6 @@
  "CTVA": "WAIT",
  "PHO": "BUY-ZONE",
  "VOO": "WAIT",
- "AGX": "WAIT"
+ "AGX": "WAIT",
+ "UI": "EXTENDED"
 }
