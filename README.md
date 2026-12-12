@@ -23,6 +23,16 @@ This page rebuilds itself every weekday after the US market closes, on GitHub's 
    - `MAIL_TO`: where the email should go (for example, the same address)
 3. Next weekday you'll get a short email with every signal and a link to the dashboard.
 
+## Tracking your own stocks, ETFs and crypto (My picks)
+
+Use the **Track something new** box on the dashboard:
+
+1. Type a ticker or a plain name (`NVDA`, `VWCE.DE`, `BTC-EUR`, `bitcoin`, `vanguard all-world`) and press **+ Add**.
+2. GitHub opens with a pre-filled issue titled `Add: …`. Press **Create** (you must be signed in to GitHub as the repo owner).
+3. The *Update my picks* workflow looks the symbol up on Yahoo Finance, saves it in `watchlist.json`, replies on the issue with what it added, closes the issue and rebuilds the page. About 2 minutes later it shows under **My picks**, with the same signals, charts and daily email as the themes.
+
+To stop tracking something, press **×** next to it (opens a `Remove: …` issue; press **Create**). You can also edit `watchlist.json` directly. Issues opened by anyone other than you are ignored, so strangers can't change your list. Crypto, ETFs, funds and indexes are judged on trend only (no P/E), so they show BUY-ZONE / EXTENDED / WAIT but never SPECULATIVE.
+
 ## Changing the stocks
 
 Edit the `THEMES` list at the top of `dashboard.py` on GitHub (click the pencil icon). Each line is

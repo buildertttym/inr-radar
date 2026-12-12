@@ -1,0 +1,64 @@
+# Handles the "+ Add" / "×" buttons on the dashboard.
+# They open an issue titled "Add: <ticker or name>" or "Remove: <ticker>".
+# Only issues opened by the repo owner are processed; everyone else is ignored.
+name: Update my picks
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: radar-watchlist
+  cancel-in-progress: false
+
+jobs:
+  picks:
+    if: >-
+      github.event.issue.user.login == github.repository_owner &&
+      (startsWith(github.event.issue.title, 'Add:') || startsWith(github.event.issue.title, 'add:') ||
+       startsWith(github.event.issue.title, 'Remove:') || startsWith(github.event.issue.title, 'remove:'))
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - id: wl
+        name: Add or remove the pick
+        env:
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          RESULT_FILE: ${{ runner.temp }}/result.md
+        run: python manage_watchlist.py
+      - name: Save watchlist
+        if: steps.wl.outputs.changed == 'true'
+        env:
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          git config user.name "radar-bot"
+          git config user.email "radar-bot@users.noreply.github.com"
+          git add watchlist.json
+          git commit -m "My picks: update from issue #$ISSUE_NUMBER"
+          git pull --rebase
+          git push
+      - name: Rebuild the dashboard
+        if: steps.wl.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run update.yml -R "$GITHUB_REPOSITORY" --ref "${{ github.event.repository.default_branch }}"
+      - name: Reply and close
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RESULT_FILE: ${{ runner.temp }}/result.md
+        run: |
+          [ -s "$RESULT_FILE" ] || echo "Something went wrong — see the Actions log for this run." > "$RESULT_FILE"
+          gh issue close "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --comment "$(cat "$RESULT_FILE")"

@@ -20,6 +20,9 @@ import pandas as pd, yfinance as yf
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "docs", "index.html")
 HIST = os.path.join(HERE, "docs", "signals_history.json")
+WATCHLIST = os.path.join(HERE, "watchlist.json")
+REPO = os.environ.get("GITHUB_REPOSITORY", "buildertttym/inr-radar")
+NO_PE_KINDS = ("Crypto", "Fund", "Index")  # judged on trend only, like ETFs
 
 # theme -> list of (ticker, name, what it is, INR note)
 THEMES = {
@@ -71,6 +74,19 @@ THEMES = {
     },
 }
 BENCH = "SPY"
+PICKS = "My picks"
+
+def themes():
+    """The fixed themes plus your own picks from watchlist.json (added with the + button)."""
+    try: picks = json.load(open(WATCHLIST)).get("picks", [])
+    except Exception: picks = []
+    out = {PICKS: {"blurb": "Anything you added with the search box: stocks, ETFs or crypto. Same signals and daily report as the themes.",
+                   "notes": "", "pick": True,
+                   "names": [(p["symbol"], p.get("name") or p["symbol"], p.get("kind") or "Stock", "Your pick") for p in picks]}}
+    out.update(THEMES)
+    return out
+
+def no_pe(what): return "ETF" in what or what in NO_PE_KINDS
 
 def rsi(s, n=14):
     d = s.diff(); up = d.clip(lower=0).rolling(n).mean(); dn = (-d.clip(upper=0)).rolling(n).mean()
@@ -85,18 +101,20 @@ def signal(vs200, fpe, r, etf=False):
     if not etf and (not fpe or fpe <= 0): return "SPECULATIVE"
     return "BUY-ZONE" + (" (RSI hot)" if r and r >= 75 else "")
 
-def load():
-    tickers = [t for th in THEMES.values() for t, *_ in th["names"]] + [BENCH]
+def load(TH):
+    tickers = list(dict.fromkeys([t for th in TH.values() for t, *_ in th["names"]] + [BENCH]))
     px = yf.download(tickers, period="2y", auto_adjust=True, progress=False, threads=True)["Close"]
     rows = {}
-    for th, cfg in THEMES.items():
+    for th, cfg in TH.items():
         for tk, name, what, inr in cfg["names"]:
+            if tk in rows: continue
             s = px[tk].dropna() if tk in px else pd.Series(dtype=float)
             if len(s) < 60:
                 rows[tk] = dict(theme=th, tk=tk, name=name, what=what, inr=inr, ok=False); continue
             p = float(s.iloc[-1]); fpe = None
-            try: fpe = (yf.Ticker(tk).info or {}).get("forwardPE")
-            except Exception: pass
+            if not no_pe(what):
+                try: fpe = (yf.Ticker(tk).info or {}).get("forwardPE")
+                except Exception: pass
             g = lambda n: pct(p, float(s.iloc[-n - 1])) if len(s) > n else None
             vs200 = pct(p, float(s.iloc[-200:].mean())) if len(s) >= 200 else None
             r = rsi(s)
@@ -104,7 +122,7 @@ def load():
                             date=s.index[-1].date().isoformat(), d1=g(1), w1=g(5), m1=g(21), m6=g(126),
                             vs200=vs200, vs50=pct(p, float(s.iloc[-50:].mean())), rsi=r,
                             off_high=pct(p, float(s.iloc[-252:].max())), fpe=fpe,
-                            sig=signal(vs200, fpe, r, etf="ETF" in what), spark=[float(x) for x in s.iloc[-126:]])
+                            sig=signal(vs200, fpe, r, etf=no_pe(what)), spark=[float(x) for x in s.iloc[-126:]])
     spy = px[BENCH].dropna()
     return rows, spy
 
@@ -123,9 +141,9 @@ def spark(vals, w=120, h=32):
             f'<polyline fill="none" stroke="var(--{"up" if up else "down"})" stroke-width="1.5" points="{pts}"/>'
             f'<circle cx="{ex}" cy="{ey}" r="2.2" fill="var(--{"up" if up else "down"})"/></svg>')
 
-def theme_chart(rows, spy, th):
+def theme_chart(rows, spy, th, tks):
     """Equal-weight 6-month index of the theme vs SPY, both rebased to 100."""
-    series = [pd.Series(r["spark"]) / r["spark"][0] * 100 for r in rows.values() if r["theme"] == th and r["ok"] and len(r["spark"]) == 126]
+    series = [pd.Series(rows[t]["spark"]) / rows[t]["spark"][0] * 100 for t in tks if rows[t]["ok"] and len(rows[t]["spark"]) == 126]
     if not series: return ""
     idx = pd.concat(series, axis=1).mean(axis=1).tolist()
     sp = (spy.iloc[-126:] / spy.iloc[-126] * 100).tolist()
@@ -160,43 +178,50 @@ def changes_vs_last(rows):
     json.dump(now, open(HIST, "w"), indent=1)
     return ch
 
-def render(rows, spy, changes):
+def render(TH, rows, spy, changes):
     now = dt.datetime.now(dt.timezone.utc).strftime("%d %b %Y, %H:%M UTC")
     spy_p = float(spy.iloc[-1]); spy_1m = pct(spy_p, float(spy.iloc[-22])); spy_6m = pct(spy_p, float(spy.iloc[-127]))
     counts = {}
-    for r in rows.values():
-        if r["ok"]: counts.setdefault(r["theme"], {}).setdefault(r["sig"].split(" ")[0], 0); counts[r["theme"]][r["sig"].split(" ")[0]] += 1
+    for th, cfg in TH.items():
+        for tk, *_ in cfg["names"]:
+            r = rows[tk]
+            if r["ok"]: k = r["sig"].split(" ")[0]; counts.setdefault(th, {}); counts[th][k] = counts[th].get(k, 0) + 1
     buyz = [r for r in rows.values() if r["ok"] and r["sig"].startswith("BUY-ZONE")]
     summary = ", ".join(f'<b>{r["tk"]}</b>' for r in sorted(buyz, key=lambda r: r["vs200"])) or "none"
     ch_html = "".join(f'<li><b>{k}</b> {a} → <b>{b}</b></li>' for k, a, b in changes) or '<li class="muted">No signal changes since the last update.</li>'
     sections = []
-    for th, cfg in THEMES.items():
+    for th, cfg in TH.items():
         trs = []
-        for tk, *_ in cfg["names"]:
+        pick = cfg.get("pick")
+        for tk, name, what, inr in cfg["names"]:
             r = rows[tk]
+            note = f'<button class="rm" type="button" data-sym="{html.escape(tk)}" title="Stop tracking {html.escape(tk)}" aria-label="Remove {html.escape(tk)}">×</button>' if pick else html.escape(inr)
             if not r["ok"]:
-                trs.append(f'<tr><td class="tk"><b>{tk}</b><small>{html.escape(r["name"])}</small></td><td colspan="10" class="muted">no price data</td></tr>'); continue
+                trs.append(f'<tr><td class="tk"><b>{html.escape(tk)}</b><small>{html.escape(name)}</small></td><td colspan="10" class="muted">no price data yet</td><td class="inr">{note}</td></tr>'); continue
             s0 = r["sig"].split(" ")[0]
             rsi_s = "–" if r["rsi"] is None else f'{r["rsi"]:.0f}'
             pe_s = "–" if not r["fpe"] or r["fpe"] <= 0 else f'{r["fpe"]:.0f}'
             trs.append(
-                f'<tr><td class="tk"><b>{tk}</b><small>{html.escape(r["name"])} · {html.escape(r["what"])}</small></td>'
+                f'<tr><td class="tk"><b>{html.escape(tk)}</b><small>{html.escape(name)} · {html.escape(what)}</small></td>'
                 f'<td><span class="sig {SIG_CLASS.get(s0,"")}">{r["sig"]}</span></td>'
                 f'<td class="num">{r["price"]:,.2f}</td><td class="num">{f(r["d1"])}</td><td class="num">{f(r["m1"])}</td>'
                 f'<td class="num">{f(r["m6"])}</td><td class="num">{f(r["vs200"])}</td><td class="num">{f(r["off_high"])}</td>'
                 f'<td class="num">{rsi_s}</td><td class="num">{pe_s}</td>'
-                f'<td>{spark(r["spark"])}</td><td class="inr">{html.escape(r["inr"])}</td></tr>')
+                f'<td>{spark(r["spark"])}</td><td class="inr">{note}</td></tr>')
         c = counts.get(th, {})
+        if pick and not cfg["names"]:
+            sections.append(f'''<section class="theme" id="my"><div><h2>{PICKS}</h2><p class="blurb">{html.escape(cfg["blurb"])}</p></div>
+  <p class="note muted">Nothing here yet. Search for a stock, ETF or crypto above and press <b>+</b>.</p></section>'''); continue
         chips = "".join(f'<span class="sig {SIG_CLASS.get(k,"")}">{v} {k}</span>' for k, v in sorted(c.items()))
         sections.append(f'''<section class="theme" id="{th.split()[0].lower()}">
-  <div class="theme-head"><div><h2>{html.escape(th)}</h2><p class="blurb">{html.escape(cfg["blurb"])}</p><div class="chips">{chips}</div></div>{theme_chart(rows, spy, th)}</div>
-  <p class="note">{html.escape(cfg["notes"])}</p>
+  <div class="theme-head"><div><h2>{html.escape(th)}</h2><p class="blurb">{html.escape(cfg["blurb"])}</p><div class="chips">{chips}</div></div>{theme_chart(rows, spy, th, [t for t, *_ in cfg["names"]])}</div>
+  {f'<p class="note">{html.escape(cfg["notes"])}</p>' if cfg["notes"] else ""}
   <div class="tablewrap"><table>
-    <thead><tr><th>Stock</th><th>Signal</th><th class="num">Price</th><th class="num">1d</th><th class="num">1m</th><th class="num">6m</th><th class="num">vs 200DMA</th><th class="num">Off 1y high</th><th class="num">RSI</th><th class="num">Fwd P/E</th><th>6m trend</th><th>INR</th></tr></thead>
+    <thead><tr><th>Stock</th><th>Signal</th><th class="num">Price</th><th class="num">1d</th><th class="num">1m</th><th class="num">6m</th><th class="num">vs 200DMA</th><th class="num">Off 1y high</th><th class="num">RSI</th><th class="num">Fwd P/E</th><th>6m trend</th><th>{"" if pick else "INR"}</th></tr></thead>
     <tbody>{"".join(trs)}</tbody></table></div>
 </section>''')
-    return TEMPLATE.format(now=now, spy=f"{spy_p:,.2f}", spy1m=f(spy_1m), spy6m=f(spy_6m), summary=summary,
-                           changes=ch_html, sections="\n".join(sections))
+    return TEMPLATE.format(repo=html.escape(REPO), suggest=SUGGEST_HTML, now=now, spy=f"{spy_p:,.2f}", spy1m=f(spy_1m), spy6m=f(spy_6m), summary=summary,
+                           changes=ch_html, sections="\n".join(sections)) + SCRIPT.replace("__REPO__", json.dumps(REPO))
 
 TEMPLATE = r'''<title>INR Theme Radar</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -255,6 +280,16 @@ tr:last-child td {{ border-bottom:0 }}
 .sig {{ display:inline-block; font:600 11px var(--mono); padding:3px 8px; border-radius:999px; border:1px solid currentColor; white-space:nowrap }}
 .s-buy {{ color:var(--up) }} .s-wait {{ color:var(--muted) }} .s-ext {{ color:var(--amber) }} .s-spec {{ color:var(--spec) }}
 .spark {{ display:block }}
+.add {{ background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; display:grid; gap:8px }}
+.add h3 {{ font:600 11px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 }}
+.add form {{ display:flex; gap:8px; flex-wrap:wrap }}
+.add input {{ flex:1 1 260px; min-width:0; font:14px var(--body); color:var(--fg); background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px 12px }}
+.add input:focus-visible, .add button:focus-visible, .rm:focus-visible {{ outline:2px solid var(--accent); outline-offset:2px }}
+.add button {{ font:700 15px var(--display); color:#fff; background:var(--accent); border:0; border-radius:8px; padding:10px 18px; cursor:pointer; min-height:44px }}
+.add .hint {{ margin:0; font-size:12px; color:var(--muted) }}
+.add .msg {{ margin:0; font-size:13px }} .add .msg:empty {{ display:none }}
+.rm {{ font:600 16px var(--mono); color:var(--muted); background:none; border:1px solid var(--line); border-radius:6px; width:30px; height:30px; cursor:pointer }}
+.rm:hover {{ color:var(--down); border-color:var(--down) }}
 footer {{ color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; max-width:95ch }}
 </style>
 <div class="wrap">
@@ -268,17 +303,62 @@ footer {{ color:var(--muted); font-size:12px; border-top:1px solid var(--line); 
   <div class="box"><h3>Changed since last update</h3><ul>{changes}</ul></div>
   <div class="box"><h3>How to read the signals</h3><div style="display:flex;flex-wrap:wrap;gap:6px"><span class="sig s-buy">BUY-ZONE</span><span class="sig s-ext">EXTENDED</span><span class="sig s-spec">SPECULATIVE</span><span class="sig s-wait">WAIT</span></div><p class="muted" style="margin:6px 0 0;font-size:12px">EXTENDED = &gt;25% above 200DMA or P/E &gt;30 (don't chase). SPECULATIVE = no profits. WAIT = below 200DMA.</p></div>
 </div>
+<div class="add" id="add">
+  <h3>Track something new</h3>
+  <form id="addform" autocomplete="off">
+    <input id="q" list="suggest" placeholder="Ticker or name: NVDA, VWCE.DE, bitcoin, vanguard all-world…" aria-label="Stock, ETF or crypto to track" maxlength="60">
+    <datalist id="suggest">{suggest}</datalist>
+    <button type="submit" aria-label="Add to my picks">+ Add</button>
+  </form>
+  <p class="msg" id="msg" role="status"></p>
+  <p class="hint">Opens a pre-filled request on GitHub ({repo}); press <b>Create</b> there. The robot finds the symbol, adds it to <b>My picks</b> and rebuilds this page in about 2 minutes. Only requests from the repo owner are accepted.</p>
+</div>
 {sections}
 <footer>Prices: Yahoo Finance (yfinance), daily closes; non-US tickers in local currency. Signals are mechanical research flags with the same rules as the INR watchlist, not buy orders. Real-money rules still apply: max 5% per stock, buy in thirds, no entry within 5 trading days of earnings. Not financial advice.</footer>
 </div>'''
 
-def email(rows, changes):
+# autocomplete hints; any Yahoo Finance ticker or plain name works, these are just shortcuts
+SUGGEST = [
+    ("BTC-EUR", "Bitcoin (EUR)"), ("ETH-EUR", "Ethereum (EUR)"), ("SOL-EUR", "Solana (EUR)"), ("XRP-EUR", "XRP (EUR)"),
+    ("BTC-USD", "Bitcoin (USD)"), ("ETH-USD", "Ethereum (USD)"),
+    ("VWCE.DE", "Vanguard FTSE All-World UCITS (acc)"), ("IWDA.AS", "iShares Core MSCI World UCITS"), ("EUNL.DE", "iShares Core MSCI World UCITS (Xetra)"),
+    ("SXR8.DE", "iShares Core S&P 500 UCITS"), ("CSPX.L", "iShares Core S&P 500 UCITS (London)"), ("EQQQ.DE", "Invesco Nasdaq-100 UCITS"),
+    ("IS3N.DE", "iShares Core MSCI EM IMI UCITS"), ("SMH", "VanEck Semiconductor ETF"), ("VUSA.AS", "Vanguard S&P 500 UCITS"),
+    ("SPY", "SPDR S&P 500 ETF"), ("QQQ", "Invesco QQQ"), ("VT", "Vanguard Total World"), ("GLD", "SPDR Gold"), ("IBIT", "iShares Bitcoin Trust"),
+    ("AAPL", "Apple"), ("MSFT", "Microsoft"), ("AMZN", "Amazon"), ("GOOGL", "Alphabet"), ("META", "Meta"), ("TSLA", "Tesla"),
+    ("AVGO", "Broadcom"), ("TSM", "TSMC"), ("AMD", "AMD"), ("PLTR", "Palantir"), ("SAP.DE", "SAP"), ("NOVO-B.CO", "Novo Nordisk"),
+]
+SUGGEST_HTML = "".join(f'<option value="{html.escape(t)}">{html.escape(n)}</option>' for t, n in SUGGEST)
+
+# plain string (not .format) so JS braces stay single
+SCRIPT = r'''<script>
+(() => {
+  const REPO = __REPO__;
+  const issue = (title, body) => "https://github.com/" + REPO + "/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+  const msg = document.getElementById("msg");
+  document.getElementById("addform").addEventListener("submit", e => {
+    e.preventDefault();
+    const q = document.getElementById("q").value.trim();
+    if (!q) { msg.textContent = "Type a ticker or a name first."; return; }
+    window.open(issue("Add: " + q, "Requested from the INR Theme Radar dashboard. Just press Create — the robot does the rest and replies here."), "_blank", "noopener");
+    msg.textContent = "GitHub opened in a new tab: press Create there. \u201c" + q + "\u201d appears under My picks in about 2 minutes (reload this page).";
+  });
+  document.querySelectorAll(".rm").forEach(b => b.addEventListener("click", () => {
+    const s = b.dataset.sym;
+    if (!confirm("Stop tracking " + s + "? This opens GitHub; press Create there.")) return;
+    window.open(issue("Remove: " + s, "Requested from the INR Theme Radar dashboard."), "_blank", "noopener");
+  }));
+})();
+</script>'''
+
+def email(TH, rows, changes):
     u, pw, to = os.environ.get("GMAIL_USER"), os.environ.get("GMAIL_APP_PASSWORD"), os.environ.get("MAIL_TO")
     if not (u and pw and to): print("email skipped (no GMAIL_USER / GMAIL_APP_PASSWORD / MAIL_TO)"); return
     url = os.environ.get("DASHBOARD_URL", "")
     lines = [f"INR Theme Radar - {dt.date.today().isoformat()}", ""]
     lines += ["Signal changes:"] + ([f"- {k}: {a} -> {b}" for k, a, b in changes] or ["- none"]) + [""]
-    for th, cfg in THEMES.items():
+    for th, cfg in TH.items():
+        if not cfg["names"]: continue
         lines.append(th)
         for tk, *_ in cfg["names"]:
             r = rows[tk]
@@ -291,15 +371,16 @@ def email(rows, changes):
     print("email sent to", to)
 
 def main():
-    rows, spy = load()
+    TH = themes()
+    rows, spy = load(TH)
     changes = changes_vs_last(rows)
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    page = render(rows, spy, changes)
+    page = render(TH, rows, spy, changes)
     # standalone file (GitHub Pages / your browser) gets a real document head; Claude artifact uses the body as-is
     open(OUT, "w").write('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"></head><body>' + page + "</body></html>")
     open(os.path.join(HERE, "docs", "artifact.html"), "w").write(page)
     print("wrote", OUT, "| changes:", changes)
-    if "--email" in sys.argv: email(rows, changes)
+    if "--email" in sys.argv: email(TH, rows, changes)
 
 if __name__ == "__main__":
     main()
