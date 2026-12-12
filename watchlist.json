@@ -4,6 +4,12 @@
       "symbol": "BTC-EUR",
       "name": "Bitcoin EUR",
       "kind": "Crypto"
+    },
+    {
+      "symbol": "VOO",
+      "name": "Vanguard S&P 500 ETF",
+      "kind": "ETF",
+      "query": "VOO"
     }
   ]
 }
