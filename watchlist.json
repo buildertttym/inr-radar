@@ -1,3 +1,9 @@
 {
-  "picks": []
+  "picks": [
+    {
+      "symbol": "BTC-EUR",
+      "name": "Bitcoin EUR",
+      "kind": "Crypto"
+    }
+  ]
 }
