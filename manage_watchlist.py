@@ -1,5 +1,6 @@
 """
-Add or remove your own picks (stocks, ETFs, crypto) in watchlist.json.
+Add or remove extra symbols on the radar (beyond catalog.py) in watchlist.json.
+The original owner's email also reports these as "My picks".
 
 Used by .github/workflows/watchlist.yml when you press "+" or "×" on the dashboard
 (that opens a GitHub issue titled "Add: <query>" or "Remove: <ticker>").
@@ -65,9 +66,9 @@ def run(title):
     found = resolve(arg)
     if not found: return False, f"Couldn't find anything with price data for `{arg}`. Try the exact Yahoo Finance ticker (e.g. `VWCE.DE`, `BTC-EUR`, `NVDA`)."
     sym, name, kind = found
-    if any(p["symbol"] == sym for p in picks): return False, f"**{sym}** ({name}) is already in your picks."
-    picks.append({"symbol": sym, "name": name, "kind": kind}); save(wl)
-    return True, f"Added **{sym}** — {name} ({kind}). It shows under *My picks* in about 2 minutes and is in every daily update and email from now on."
+    if any(p["symbol"] == sym for p in picks): return False, f"**{sym}** ({name}) is already on the radar. On the dashboard, search for it and press **+**."
+    picks.append({"symbol": sym, "name": name, "kind": kind, "query": arg}); save(wl)
+    return True, f"Added **{sym}** — {name} ({kind}). In about 2 minutes it's on the radar: anyone who asked for it sees it under *My picks*, and everyone else can find it in the search box. It's in every daily update (and the owner's email) from now on."
 
 if __name__ == "__main__":
     title = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ISSUE_TITLE", "")

@@ -2,7 +2,7 @@
 
 This page rebuilds itself every weekday after the US market closes, on GitHub's free servers. It doesn't need Claude, a paid plan, or your computer being on.
 
-**Themes:** AI power & bottlenecks, cybersecurity, quantum & post-quantum.
+**Themes:** 16 beliefs about the future (AI, defence, healthcare, gold, crypto…), including the original three: AI power & bottlenecks, cybersecurity, quantum & post-quantum. Everyone who opens the link builds their own radar.
 **Signals:** same rules as the INR watchlist (BUY-ZONE, EXTENDED, SPECULATIVE, WAIT). These are research flags, not buy orders.
 
 ## One-time setup (~10 minutes)
@@ -23,20 +23,34 @@ This page rebuilds itself every weekday after the US market closes, on GitHub's 
    - `MAIL_TO`: where the email should go (for example, the same address)
 3. Next weekday you'll get a short email with every signal and a link to the dashboard.
 
-## Tracking your own stocks, ETFs and crypto (My picks)
+## Sharing it: everyone gets their own radar
 
-Use the **Track something new** box on the dashboard:
+Send the link to anyone (use **Share with someone** on the page). The first time they open it, a short onboarding asks:
 
-1. Type a ticker or a plain name (`NVDA`, `VWCE.DE`, `BTC-EUR`, `bitcoin`, `vanguard all-world`) and press **+ Add**.
-2. GitHub opens with a pre-filled issue titled `Add: …`. Press **Create** (you must be signed in to GitHub as the repo owner).
-3. The *Update my picks* workflow looks the symbol up on Yahoo Finance, saves it in `watchlist.json`, replies on the issue with what it added, closes the issue and rebuilds the page. About 2 minutes later it shows under **My picks**, with the same signals, charts and daily email as the themes.
+1. their first name,
+2. what they think the world looks like in 10 years (free text; keywords pre-select the next step),
+3. which beliefs about the future they share (AI, defence, healthcare, gold, crypto, clean energy, nuclear, robots, space, emerging markets, water, chips, cybersecurity, quantum, or "just the whole market"),
+4. how much risk they can stomach, funds vs single companies, and whether they invest from Europe (then only UCITS funds they can actually buy are suggested).
 
-To stop tracking something, press **×** next to it (opens a `Remove: …` issue; press **Create**). You can also edit `watchlist.json` directly. Issues opened by anyone other than you are ignored, so strangers can't change your list. Crypto, ETFs, funds and indexes are judged on trend only (no P/E), so they show BUY-ZONE / EXTENDED / WAIT but never SPECULATIVE.
+They then see starting ideas for each belief (with the current signal and risk level), tick what they want, and get their own dashboard. They can add or remove anything, add more themes, and search the whole list of ~110 stocks, ETFs and coins.
 
-## Changing the stocks
+- **Private and separate:** each person's setup is stored only in their own browser. Nothing is sent anywhere, and nobody sees anyone else's picks.
+- **Other devices:** **My link** copies a personal link that contains their whole setup. Opening it on a phone or another computer loads the same radar. Bookmark it.
+- **Same computer, several people:** the drop-down at the top switches between people, and **+ Add a person on this device** starts a new onboarding.
+- **Your original setup** (the three INR themes + your picks): open `https://buildertttym.github.io/inr-radar/#preset=original` once, or choose "Use the original INR setup instead" on the first screen.
 
-Edit the `THEMES` list at the top of `dashboard.py` on GitHub (click the pencil icon). Each line is
-`("TICKER", "Name", "what it is", "INR note")`. Use Yahoo Finance tickers, such as `ASML`, `HO.PA` or `6501.T`.
+## Adding something that isn't on the list yet
+
+Search first: everything in `catalog.py` (and everything added before) is there. If it isn't, press **Request it**. It's put on that person's list as "waiting", and:
+
+- **You (the repo owner):** press **Open request on GitHub**, then **Create**. The *Update my picks* workflow looks it up on Yahoo Finance (ticker or plain name), adds it to `watchlist.json`, replies on the issue, closes it and rebuilds the site. About 2 minutes later it has data, and the "waiting" entry turns into the real symbol automatically.
+- **Anyone else (e.g. your dad):** press **Copy request link to send** and send it to you; you open it and press **Create**. Only issues you open are processed, so strangers can't change anything.
+
+Your daily email (if set up) covers the three original themes plus everything in `watchlist.json`.
+
+## Changing the ideas and themes
+
+All themes, beliefs and starting ideas are in `catalog.py`. Each line is `("TICKER", "Name", "what it is", kind, risk, "note")`: kind `S` stock, `U` European (UCITS) fund, `E` US-listed fund, `C` crypto; risk 1-3. Use Yahoo Finance tickers. The page layout is in `web/app.html`; `dashboard.py` fills it with the day's data.
 
 ## Good to know
 

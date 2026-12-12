@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Theme Radar</title>
+<meta name="description" content="A personal stock, ETF and crypto radar built from what you believe about the future. Updates every weekday.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* One page, two views: onboarding (a short questionnaire) and the dashboard built from its answers.
+   Each person's setup lives in their own browser (localStorage) plus a personal link that carries it to other devices. */
+:root {
+  --bg:#f3f5f8; --panel:#ffffff; --fg:#141a24; --muted:#5d6878; --line:#dde3ec; --accent:#2f5bd3; --accent-soft:#e6ecfb;
+  --up:#14804a; --down:#c23a2b; --amber:#a86a00; --spec:#7a4fc9;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg:#0e131b; --panel:#161d28; --fg:#e6ebf2; --muted:#93a0b3; --line:#263142; --accent:#7f9dff; --accent-soft:#1d2840;
+  --up:#3fbf7f; --down:#ff6f5e; --amber:#f0b44c; --spec:#b59cff; color-scheme:dark } }
+:root[data-theme="dark"] { --bg:#0e131b; --panel:#161d28; --fg:#e6ebf2; --muted:#93a0b3; --line:#263142; --accent:#7f9dff; --accent-soft:#1d2840;
+  --up:#3fbf7f; --down:#ff6f5e; --amber:#f0b44c; --spec:#b59cff; color-scheme:dark }
+* { box-sizing:border-box }
+html, body { background:var(--bg); color:var(--fg) }
+body { font:14px/1.5 var(--body); margin:0 }
+button, input, select, textarea { font:inherit; color:inherit }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+.wrap { max-width:1180px; margin:0 auto; padding-block:28px 48px; padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); display:grid; gap:28px }
+h1 { font:700 clamp(26px,4vw,38px)/1.1 var(--display); margin:0; letter-spacing:-.01em; text-wrap:balance }
+h2 { font:700 22px/1.2 var(--display); margin:0; text-wrap:balance }
+h3 { font:600 11px var(--mono); letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin:0 0 6px }
+.eyebrow { font:600 11px var(--mono); letter-spacing:.12em; text-transform:uppercase; color:var(--accent) }
+.muted { color:var(--muted) }
+.small { font-size:12px }
+
+/* buttons */
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:8px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); cursor:pointer; font-weight:600; text-decoration:none; color:var(--fg) }
+.btn:hover { border-color:var(--accent) }
+.btn.primary { background:var(--accent); border-color:var(--accent); color:var(--bg) }
+.btn.big { min-height:48px; padding:12px 22px; font:700 16px var(--display) }
+.btn.ghost { background:none; border-color:transparent; color:var(--accent); padding-inline:6px }
+.btn[disabled] { opacity:.45; cursor:not-allowed }
+.icon { font:600 16px var(--mono); color:var(--muted); background:none; border:1px solid var(--line); border-radius:6px; min-width:32px; height:32px; cursor:pointer; padding:0 8px }
+.icon:hover { color:var(--accent); border-color:var(--accent) }
+.icon.rm:hover { color:var(--down); border-color:var(--down) }
+
+/* header */
+header { display:grid; gap:14px }
+.headrow { display:flex; flex-wrap:wrap; gap:12px 20px; align-items:flex-end; justify-content:space-between }
+.top { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:baseline; color:var(--muted); font-size:13px }
+.top b { color:var(--fg); font-family:var(--mono); font-weight:600 }
+.tools { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.tools select { min-height:40px; border-radius:8px; border:1px solid var(--line); background:var(--panel); padding:6px 10px; max-width:220px }
+.toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--fg); color:var(--bg); padding:10px 16px; border-radius:8px; font-size:13px; max-width:calc(100vw - 32px); z-index:10; box-shadow:0 6px 24px rgba(0,0,0,.25) }
+.toast:empty { display:none }
+
+/* dashboard */
+.summary { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px }
+.box { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:14px 16px; min-width:0 }
+.box ul { margin:0; padding-left:18px }
+.theme { display:grid; gap:12px; border-top:1px solid var(--line); padding-top:22px }
+.theme-head { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,560px); gap:18px; align-items:start }
+@media (max-width:820px) { .theme-head { grid-template-columns:minmax(0,1fr) } }
+.title-row { display:flex; gap:10px; align-items:center; justify-content:space-between }
+.blurb { margin:6px 0 10px; color:var(--muted); max-width:60ch }
+.note { margin:0; padding:10px 14px; border-left:3px solid var(--accent); background:var(--panel); border-radius:0 8px 8px 0; max-width:95ch }
+.chips { display:flex; flex-wrap:wrap; gap:6px }
+.chart { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 12px 8px; min-width:0 }
+.chart svg { width:100%; height:auto; display:block }
+.chart .grid { stroke:var(--line); stroke-width:1 } .chart .base { stroke:var(--muted); stroke-dasharray:3 3; stroke-width:1 }
+.chart .ax { fill:var(--muted); font:10px var(--mono) }
+.l-th { fill:none; stroke:var(--accent); stroke-width:2.2 } .l-spy { fill:none; stroke:var(--muted); stroke-width:1.4; stroke-dasharray:4 3 }
+.dot-th { fill:var(--accent) }
+figcaption { font:12px var(--mono); color:var(--muted); display:flex; flex-wrap:wrap; gap:4px 8px; align-items:center }
+.key { display:inline-block; width:14px; height:3px; border-radius:2px; margin-left:6px } .k-th { background:var(--accent) } .k-spy { background:var(--muted) }
+.tablewrap { overflow-x:auto; background:var(--panel); border:1px solid var(--line); border-radius:10px }
+table { border-collapse:collapse; width:100%; min-width:1000px }
+th { font:600 11px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--muted); text-align:left; padding:10px; border-bottom:1px solid var(--line); white-space:nowrap }
+td { padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle }
+tr:last-child td { border-bottom:0 }
+.num { text-align:right; font-family:var(--mono); font-variant-numeric:tabular-nums; white-space:nowrap }
+.tk b { font-family:var(--mono); display:block } .tk small { color:var(--muted); font-size:12px }
+.inr { font-size:12px; color:var(--muted); white-space:nowrap }
+.pos { color:var(--up) } .neg { color:var(--down) }
+.sig { display:inline-block; font:600 11px var(--mono); padding:3px 8px; border-radius:999px; border:1px solid currentColor; white-space:nowrap }
+.s-buy { color:var(--up) } .s-wait { color:var(--muted) } .s-ext { color:var(--amber) } .s-spec { color:var(--spec) }
+.spark { display:block }
+.more { display:grid; gap:8px }
+.idea-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:8px }
+.idea { display:flex; gap:10px; align-items:center; justify-content:space-between; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:8px 10px; min-width:0 }
+.idea > div { min-width:0 } .idea b { font-family:var(--mono) } .idea small { display:block; color:var(--muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+
+/* search */
+.search { position:relative; display:grid; gap:8px }
+.search input { width:100%; min-width:0; font-size:15px; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:11px 12px }
+.results { display:grid; gap:6px }
+.results:empty { display:none }
+.req { background:var(--accent-soft); border-radius:8px; padding:12px 14px; display:grid; gap:8px }
+.req p { margin:0 }
+
+/* onboarding */
+.ob { max-width:760px; margin:0 auto; width:100% }
+.steps { display:flex; gap:6px; margin-bottom:6px } .steps span { height:4px; flex:1; border-radius:2px; background:var(--line) } .steps span.on { background:var(--accent) }
+.card { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:24px; display:grid; gap:18px }
+@media (max-width:520px) { .card { padding:18px 16px } }
+.card p { margin:0 }
+.field { display:grid; gap:6px } .field label { font-weight:600 }
+.field input, .field textarea { width:100%; background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:11px 12px; font-size:15px }
+.field textarea { min-height:120px; resize:vertical }
+.choices { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:10px }
+.choice { position:relative; display:grid; gap:4px; padding:12px 14px 12px 42px; border:1px solid var(--line); border-radius:10px; background:var(--bg); cursor:pointer; min-height:44px }
+.choice input { position:absolute; left:14px; top:14px; width:18px; height:18px; accent-color:var(--accent); margin:0 }
+.choice:has(input:checked) { border-color:var(--accent); background:var(--accent-soft) }
+.choice b { font-family:var(--display); font-size:15px } .choice span { color:var(--muted); font-size:13px }
+.choice .tag { justify-self:start; font:600 10px var(--mono); letter-spacing:.06em; text-transform:uppercase; color:var(--accent) }
+.qgroup { display:grid; gap:8px } .qgroup > b { font-family:var(--display); font-size:16px }
+.nav { display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap }
+.rec { display:grid; gap:8px }
+.rec-head { display:flex; gap:8px; align-items:baseline; flex-wrap:wrap }
+.rec .choice { padding-right:12px }
+.rec .meta { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px }
+.risk { font:600 11px var(--mono); color:var(--muted) }
+.legal { font-size:12px; color:var(--muted) }
+footer { color:var(--muted); font-size:12px; border-top:1px solid var(--line); padding-top:14px; max-width:95ch }
+</style>
+</head>
+<body>
+<div class="wrap" id="app" aria-live="polite"></div>
+<div class="toast" id="toast" role="status"></div>
+<script id="radar-data" type="application/json">__DATA__</script>
+<script>
+(() => {
+"use strict";
+const D = JSON.parse(document.getElementById("radar-data").textContent);
+const A = D.assets, T = D.themes;
+const BASE = location.origin + location.pathname;
+const KIND = { S: "Stock", U: "Fund (EU)", E: "Fund (US-listed)", C: "Crypto" };
+const RISK = { 1: "●○○ steady", 2: "●●○ medium", 3: "●●● high risk" };
+const SIGC = { "BUY-ZONE": "s-buy", "WAIT": "s-wait", "EXTENDED": "s-ext", "SPECULATIVE": "s-spec", "NO DATA": "s-wait" };
+const app = document.getElementById("app");
+
+// ---------- helpers ----------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pct = v => v == null ? '<span class="muted">–</span>' : `<span class="${v > 0 ? "pos" : v < 0 ? "neg" : ""}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
+const price = p => p == null ? "–" : p.toLocaleString("en-US", { minimumFractionDigits: p < 1 ? 4 : 2, maximumFractionDigits: p < 1 ? 4 : 2 });
+const sigChip = s => s ? `<span class="sig ${SIGC[s.split(" ")[0]] || ""}">${esc(s)}</span>` : "";
+const uniq = a => [...new Set(a)];
+let toastT;
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; clearTimeout(toastT); toastT = setTimeout(() => t.textContent = "", 4200); }
+function copy(text, msg) {
+  (navigator.clipboard ? navigator.clipboard.writeText(text) : Promise.reject()).then(() => toast(msg), () => window.prompt("Copy this link:", text));
+}
+
+// ---------- storage: profiles live on this device; the personal link carries one to another device ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+};
+let profiles = store.get("radar.profiles", {});
+let activeId = store.get("radar.active", null);
+const save = () => { store.set("radar.profiles", profiles); store.set("radar.active", activeId); };
+const newId = () => Math.random().toString(36).slice(2, 10);
+const b64 = s => btoa(String.fromCharCode(...new TextEncoder().encode(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0)));
+const linkFor = p => BASE + "#p=" + b64(JSON.stringify(p));
+
+function originalProfile() {
+  return { v: 1, id: "original", name: "", title: "INR Theme Radar", sec: D.original.map(k => ({ t: k, s: [...T[k].items] })), picks: [...D.original_picks] };
+}
+function fromHash() {
+  const h = location.hash;
+  try {
+    if (h.startsWith("#p=")) { const p = JSON.parse(unb64(h.slice(3))); if (p && p.sec) { p.id = p.id || newId(); profiles[p.id] = p; activeId = p.id; } }
+    else if (h === "#preset=original") { const p = originalProfile(); profiles[p.id] = profiles[p.id] || p; activeId = p.id; }
+    else return;
+  } catch { toast("That personal link looks broken, so it was ignored."); }
+  save(); history.replaceState(null, "", BASE);
+}
+// pending requests ("?query") turn into real symbols once the robot adds them
+function resolvePending(p) {
+  let changed = false;
+  p.picks = uniq((p.picks || []).map(x => {
+    if (!x.startsWith("?")) return x;
+    const q = x.slice(1), hit = D.aliases[q.toLowerCase()] || (A[q.toUpperCase()] ? q.toUpperCase() : null);
+    if (hit) { changed = true; return hit; } return x;
+  }));
+  return changed;
+}
+const P = () => profiles[activeId];
+const mine = p => uniq([...(p.picks || []).filter(x => !x.startsWith("?")), ...p.sec.flatMap(s => s.s)]);
+
+// ---------- recommendations ----------
+function recommend(key, a) {
+  const maxRisk = { steady: 1, balanced: 2, adventurous: 3 }[a.risk] || 2;
+  const fund = s => A[s].kind === "U" || A[s].kind === "E";
+  const all = T[key].items.filter(s => A[s] && A[s].ok && !(a.region === "eu" && A[s].kind === "E"));
+  // a sector fund spreads risk, so allow one notch higher for funds (e.g. a defence ETF for a "steady" investor)
+  let fit = all.filter(s => A[s].risk <= maxRisk + (fund(s) && a.style !== "stocks" ? 1 : 0));
+  if (fit.length < 2) fit = uniq([...fit, ...[...all].sort((x, y) => A[x].risk - A[y].risk)]).slice(0, 2);
+  const funds = fit.filter(fund), single = fit.filter(s => !fund(s));
+  let pick;
+  if (a.style === "funds") pick = [...funds.slice(0, 2), ...(funds.length ? [] : single.slice(0, 2))];
+  else if (a.style === "stocks") pick = [...single.slice(0, 4), ...(single.length < 2 ? funds.slice(0, 1) : [])];
+  else pick = [...funds.slice(0, 1), ...single.slice(0, funds.length ? 2 : 3)];
+  return uniq(pick.length ? pick : fit.slice(0, 2));
+}
+function why(s, a) {
+  const x = A[s], bits = [];
+  if (x.kind === "U" || x.kind === "E") bits.push("a fund: spreads your money over many companies");
+  else if (x.kind === "C") bits.push("a coin: big swings, only money you can afford to lose");
+  else bits.push(x.risk === 1 ? "a large, profitable company" : x.risk === 2 ? "a focused bet on this theme" : "a young, high-risk company");
+  if (x.kind === "U") bits.push("buyable from Europe");
+  if (a.risk && x.risk > ({ steady: 1, balanced: 2, adventurous: 3 }[a.risk])) bits.push("a bit riskier than you asked for, as there's no calmer option here");
+  return bits.join("; ");
+}
+function matchBeliefs(text) {
+  // keywords match at the start of a word ("defen" → defence/defense); short ones (ai, ev, old) must be whole words
+  const t = (text || "").toLowerCase();
+  const rx = w => new RegExp("(^|[^a-z])" + w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (w.length <= 3 ? "($|[^a-z])" : ""));
+  return Object.keys(T).filter(k => T[k].keywords.some(w => rx(w).test(t)));
+}
+
+// ---------- onboarding ----------
+let ob = null;
+function startOnboarding(editing) {
+  const p = editing ? P() : null, a = (p && p.answers) || {};
+  ob = { step: 0, editing: !!p, name: p ? p.name || "" : "", text: a.text || "", beliefs: new Set(a.beliefs || (p ? p.sec.map(s => s.t) : [])),
+         matched: new Set(), risk: a.risk || "balanced", style: a.style || "mix", region: a.region || "eu",
+         chosen: p ? Object.fromEntries(p.sec.map(s => [s.t, new Set(s.s)])) : {} };  // editing keeps what's already tracked
+  render();
+}
+const STEPS = 4;
+function renderOnboarding() {
+  const bar = `<div class="steps" aria-hidden="true">${Array.from({ length: STEPS + 1 }, (_, i) => `<span class="${i <= ob.step ? "on" : ""}"></span>`).join("")}</div>`;
+  const others = Object.values(profiles).length;
+  let body = "";
+  if (ob.step === 0) body = `
+    <span class="eyebrow">Theme Radar · step 1 of 5</span>
+    <h1>Build your own radar</h1>
+    <p class="muted">A few questions about what you believe the future looks like. Then you get starting ideas and your own dashboard that updates every weekday. Your answers stay in this browser; nobody else sees them.</p>
+    <div class="field"><label for="ob-name">What's your first name?</label><input id="ob-name" value="${esc(ob.name)}" maxlength="30" autocomplete="given-name" placeholder="e.g. Marko"></div>
+    <div class="nav"><span>${others && !ob.editing ? `<button class="btn ghost" data-act="cancel-ob">← Back to the dashboard</button>` : ob.editing ? `<button class="btn ghost" data-act="cancel-ob">Cancel</button>` : `<button class="btn ghost" data-act="original">Use the original INR setup instead</button>`}</span>
+      <button class="btn primary big" data-act="ob-next">Start</button></div>`;
+  else if (ob.step === 1) body = `
+    <span class="eyebrow">Step 2 of 5</span>
+    <h2>${ob.name ? esc(ob.name) + ", picture" : "Picture"} the world in 10 years.</h2>
+    <p class="muted">What do you think will have changed the most? Write a few words or a whole paragraph. This is optional; it only helps pre-select the next page.</p>
+    <div class="field"><label for="ob-text" class="muted small">Your view of the future</label><textarea id="ob-text" placeholder="e.g. Robots in every factory, AI doing office work, Europe re-arming, energy getting more expensive…">${esc(ob.text)}</textarea></div>
+    <div class="nav"><button class="btn ghost" data-act="ob-back">← Back</button><button class="btn primary big" data-act="ob-next">Next</button></div>`;
+  else if (ob.step === 2) body = `
+    <span class="eyebrow">Step 3 of 5</span>
+    <h2>Which of these do you believe?</h2>
+    <p class="muted">Pick as many as you like. Each one becomes a section of your dashboard.${ob.matched.size ? " The ones marked <b>from your words</b> matched what you wrote." : ""}</p>
+    <div class="choices">${Object.entries(T).map(([k, t]) => `
+      <label class="choice"><input type="checkbox" name="belief" value="${k}" ${ob.beliefs.has(k) ? "checked" : ""}>
+        ${ob.matched.has(k) ? '<span class="tag">from your words</span>' : ""}<b>${esc(t.belief)}</b><span>${esc(t.title)}</span></label>`).join("")}</div>
+    <div class="nav"><button class="btn ghost" data-act="ob-back">← Back</button><button class="btn primary big" data-act="ob-next">Next</button></div>`;
+  else if (ob.step === 3) {
+    const radio = (name, val, title, sub) => `<label class="choice"><input type="radio" name="${name}" value="${val}" ${ob[name] === val ? "checked" : ""}><b>${title}</b><span>${sub}</span></label>`;
+    body = `
+    <span class="eyebrow">Step 4 of 5</span>
+    <h2>How do you like to invest?</h2>
+    <div class="qgroup"><b>How much up-and-down can you sit through?</b><div class="choices">
+      ${radio("risk", "steady", "Steady", "I'd lose sleep over a 30% drop")}
+      ${radio("risk", "balanced", "Balanced", "Some swings are fine for more growth")}
+      ${radio("risk", "adventurous", "Adventurous", "I can handle 50%+ drops on part of my money")}</div></div>
+    <div class="qgroup"><b>Funds or single companies?</b><div class="choices">
+      ${radio("style", "funds", "Mostly funds", "One purchase, many companies (ETFs)")}
+      ${radio("style", "mix", "A mix", "A fund per theme plus a few companies")}
+      ${radio("style", "stocks", "Single companies", "I like picking individual names")}</div></div>
+    <div class="qgroup"><b>Where do you invest from?</b><div class="choices">
+      ${radio("region", "eu", "Europe", "Only show funds I can buy from the EU (UCITS)")}
+      ${radio("region", "other", "Elsewhere", "US-listed funds are fine too")}</div></div>
+    <div class="nav"><button class="btn ghost" data-act="ob-back">← Back</button><button class="btn primary big" data-act="ob-next">Show my ideas</button></div>`;
+  } else {
+    const a = { risk: ob.risk, style: ob.style, region: ob.region };
+    body = `
+    <span class="eyebrow">Step 5 of 5</span>
+    <h2>Your starting ideas</h2>
+    <p class="muted">Picked from what you believe and how you like to invest. Untick anything you don't want, tick anything else that looks interesting. You can change all of this later. These are ideas to research, not advice to buy.</p>
+    ${[...ob.beliefs].map(k => {
+      const rec = recommend(k, a), sel = ob.chosen[k] || (ob.chosen[k] = new Set(rec));
+      const rest = T[k].items.filter(s => A[s] && !rec.includes(s) && !(a.region === "eu" && A[s].kind === "E"));
+      const row = s => { const x = A[s]; return `<label class="choice"><input type="checkbox" data-theme="${k}" value="${esc(s)}" ${sel.has(s) ? "checked" : ""}>
+          <b>${esc(x.name)} <span class="muted small">${esc(s)}</span></b><span>${esc(x.what)}${rec.includes(s) ? " — " + esc(why(s, a)) : ""}</span>
+          <span class="meta">${sigChip(x.sig)}<span class="risk">${RISK[x.risk]}</span><span class="muted">${KIND[x.kind]}</span><span>6m ${pct(x.m6)}</span></span></label>`; };
+      return `<section class="rec"><div class="rec-head"><h2>${esc(T[k].title)}</h2><span class="muted small">${esc(T[k].belief)}</span></div>
+        <div class="choices">${rec.map(row).join("")}</div>
+        ${rest.length ? `<details><summary class="muted small">More in this theme (${rest.length})</summary><div class="choices" style="margin-top:8px">${rest.map(row).join("")}</div></details>` : ""}</section>`;
+    }).join("")}
+    <p class="legal">Signals are mechanical (price trend, valuation, momentum) and update every weekday. Not financial advice: check costs, the fund's KID and your own situation before buying anything.</p>
+    <div class="nav"><button class="btn ghost" data-act="ob-back">← Back</button><button class="btn primary big" data-act="ob-finish">Build my dashboard</button></div>`;
+  }
+  app.innerHTML = `<div class="ob">${bar}<div class="card">${body}</div></div>`;
+  const f = app.querySelector("input:not([type=checkbox]):not([type=radio]), textarea"); if (f && ob.step < 2) f.focus();
+}
+function readStep() {
+  const v = id => (document.getElementById(id) || {}).value;
+  if (ob.step === 0) ob.name = (v("ob-name") || "").trim();
+  if (ob.step === 1) { ob.text = v("ob-text") || ""; ob.matched = new Set(matchBeliefs(ob.text)); if (!ob.editing) ob.matched.forEach(k => ob.beliefs.add(k)); }
+  if (ob.step === 2) ob.beliefs = new Set([...app.querySelectorAll("input[name=belief]:checked")].map(i => i.value));
+  if (ob.step === 3) ["risk", "style", "region"].forEach(n => { const c = app.querySelector(`input[name=${n}]:checked`); if (c) ob[n] = c.value; });
+  if (ob.step === 4) app.querySelectorAll("input[data-theme]").forEach(i => { const s = ob.chosen[i.dataset.theme]; i.checked ? s.add(i.value) : s.delete(i.value); });
+}
+function finishOnboarding() {
+  readStep();
+  const old = ob.editing ? P() : null;
+  const id = old ? old.id : newId();
+  const p = { v: 1, id, name: ob.name, title: old && old.title || "", answers: { text: ob.text, beliefs: [...ob.beliefs], risk: ob.risk, style: ob.style, region: ob.region },
+    sec: [...ob.beliefs].map(k => ({ t: k, s: [...(ob.chosen[k] || [])] })), picks: old ? old.picks || [] : [] };
+  profiles[id] = p; activeId = id; ob = null; save(); render(); window.scrollTo(0, 0);
+  toast(store.get("radar.profiles", null) ? "Saved on this device. Use “My link” to open it on your phone too." : "This browser can't save. Use “My link” to keep your radar.");
+}
+
+// ---------- dashboard ----------
+function spark(vals, w = 120, h = 32) {
+  if (!vals || vals.length < 2) return "";
+  const lo = Math.min(...vals), hi = Math.max(...vals), rng = (hi - lo) || 1, up = vals[vals.length - 1] >= vals[0];
+  const pts = vals.map((v, i) => `${(i * (w - 4) / (vals.length - 1) + 2).toFixed(1)},${(h - 2 - (v - lo) / rng * (h - 4)).toFixed(1)}`);
+  const [ex, ey] = pts[pts.length - 1].split(",");
+  return `<svg class="spark" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="6-month trend, ${up ? "up" : "down"}"><polyline fill="none" stroke="var(--${up ? "up" : "down"})" stroke-width="1.5" points="${pts.join(" ")}"/><circle cx="${ex}" cy="${ey}" r="2.2" fill="var(--${up ? "up" : "down"})"/></svg>`;
+}
+function themeChart(title, syms) {
+  const series = syms.map(s => A[s]).filter(x => x && x.ok && x.spark && x.spark.length >= 100);
+  if (!series.length) return "";
+  const n = Math.min(D.spy.spark.length, ...series.map(x => x.spark.length));
+  const idx = Array.from({ length: n }, (_, i) => series.reduce((t, x) => t + x.spark[x.spark.length - n + i] / x.spark[x.spark.length - n] * 100, 0) / series.length);
+  const sp = D.spy.spark.slice(-n).map(v => v / D.spy.spark[D.spy.spark.length - n] * 100);
+  const W = 560, H = 170, L = 40, B = 22;
+  let lo = Math.min(...idx, ...sp), hi = Math.max(...idx, ...sp); const pad = (hi - lo) * .08 || 1; lo -= pad; hi += pad;
+  const X = i => L + i * (W - L - 8) / (n - 1), Y = v => 8 + (hi - v) / (hi - lo) * (H - 8 - B);
+  const line = vals => vals.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const step = hi - lo < 120 ? 10 : 25; let ticks = "";
+  for (let t = Math.ceil(lo / step) * step; t <= hi; t += step) ticks += `<line x1="${L}" x2="${W - 8}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" class="grid"/><text x="${L - 6}" y="${(Y(t) + 3).toFixed(1)}" class="ax" text-anchor="end">${t}</text>`;
+  const e1 = idx[n - 1] - 100, e2 = sp[n - 1] - 100;
+  return `<figure class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(title)} equal-weight vs S&amp;P 500, 6 months: ${e1.toFixed(1)}% vs ${e2.toFixed(1)}%">${ticks}
+    <line x1="${L}" x2="${W - 8}" y1="${Y(100).toFixed(1)}" y2="${Y(100).toFixed(1)}" class="base"/><polyline points="${line(sp)}" class="l-spy"/><polyline points="${line(idx)}" class="l-th"/>
+    <circle cx="${X(n - 1).toFixed(1)}" cy="${Y(idx[n - 1]).toFixed(1)}" r="3.5" class="dot-th"/><text x="${L}" y="${H - 6}" class="ax">6 months ago</text><text x="${W - 8}" y="${H - 6}" class="ax" text-anchor="end">today</text></svg>
+    <figcaption><span class="key k-th"></span>Your picks here (equal weight) ${e1 > 0 ? "+" : ""}${e1.toFixed(1)}% <span class="key k-spy"></span>S&amp;P 500 ${e2 > 0 ? "+" : ""}${e2.toFixed(1)}%</figcaption></figure>`;
+}
+function table(syms, secIdx) {
+  const rows = syms.map(s => {
+    const x = A[s], rm = `<button class="icon rm" data-act="rm" data-sym="${esc(s)}" data-sec="${secIdx}" aria-label="Stop tracking ${esc(s)}" title="Stop tracking">×</button>`;
+    if (s.startsWith("?")) return `<tr><td class="tk"><b>${esc(s.slice(1))}</b><small>waiting to be added to the radar</small></td><td colspan="10"><button class="btn ghost small" data-act="req" data-q="${esc(s.slice(1))}">Send the request again</button></td><td></td><td>${rm}</td></tr>`;
+    if (!x || !x.ok) return `<tr><td class="tk"><b>${esc(s)}</b><small>${esc(x ? x.name : "")}</small></td><td colspan="11" class="muted">no price data today</td><td>${rm}</td></tr>`;
+    return `<tr><td class="tk"><b>${esc(s)}</b><small>${esc(x.name)} · ${esc(x.what)}</small></td><td>${sigChip(x.sig)}</td>
+      <td class="num">${price(x.price)}</td><td class="num">${pct(x.d1)}</td><td class="num">${pct(x.m1)}</td><td class="num">${pct(x.m6)}</td><td class="num">${pct(x.vs200)}</td><td class="num">${pct(x.off_high)}</td>
+      <td class="num">${x.rsi == null ? "–" : Math.round(x.rsi)}</td><td class="num">${x.fpe && x.fpe > 0 ? Math.round(x.fpe) : "–"}</td><td>${spark(x.spark)}</td>
+      <td class="inr">${esc(x.note || KIND[x.kind])}</td><td>${rm}</td></tr>`;
+  }).join("");
+  return `<div class="tablewrap"><table><thead><tr><th>Name</th><th>Signal</th><th class="num">Price</th><th class="num">1d</th><th class="num">1m</th><th class="num">6m</th><th class="num">vs 200DMA</th><th class="num">Off 1y high</th><th class="num">RSI</th><th class="num">Fwd P/E</th><th>6m trend</th><th>Type</th><th><span class="muted">Remove</span></th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function chips(syms) {
+  const c = {}; syms.forEach(s => { const x = A[s]; if (x && x.ok) { const k = x.sig.split(" ")[0]; c[k] = (c[k] || 0) + 1; } });
+  return Object.entries(c).sort().map(([k, v]) => `<span class="sig ${SIGC[k] || ""}">${v} ${k}</span>`).join("");
+}
+let searchQ = "", reqQ = "";
+function searchResults() {
+  const q = searchQ.trim().toLowerCase(); if (!q) return "";
+  const have = new Set(mine(P()));
+  const hits = Object.entries(A).filter(([s, x]) => s.toLowerCase().includes(q) || x.name.toLowerCase().includes(q) || x.what.toLowerCase().includes(q))
+    .sort(([a, x], [b, y]) => (b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)) || x.risk - y.risk).slice(0, 8);
+  const rows = hits.map(([s, x]) => `<div class="idea"><div><b>${esc(s)}</b> ${sigChip(x.sig)}<small>${esc(x.name)} · ${esc(KIND[x.kind])} · ${RISK[x.risk]}</small></div>
+    ${have.has(s) ? '<span class="muted small">on your radar</span>' : `<button class="btn primary" data-act="add" data-sym="${esc(s)}" aria-label="Add ${esc(s)}">+ Add</button>`}</div>`).join("");
+  const exact = A[searchQ.trim().toUpperCase()];
+  const reqBtn = exact ? "" : `<div class="idea"><div><b>${esc(searchQ.trim())}</b><small>Not on the radar yet? Ask for it to be added.</small></div><button class="btn" data-act="req" data-q="${esc(searchQ.trim())}">Request it</button></div>`;
+  return rows + reqBtn;
+}
+function requestPanel() {
+  if (!reqQ) return "";
+  const gh = `https://github.com/${D.repo}/issues/new?title=${encodeURIComponent("Add: " + reqQ)}&body=${encodeURIComponent("Requested from the Theme Radar. Press Create: the robot looks it up and adds it to the radar.")}`;
+  return `<div class="req" role="region" aria-label="Request a new symbol">
+    <p><b>“${esc(reqQ)}” is on your list as “waiting”.</b> New symbols are added by whoever runs this radar (it takes about 2 minutes once they press one button).</p>
+    <p class="small muted">Running it yourself? Open the request on GitHub and press Create. Otherwise send the request link to the person who shared the radar with you.</p>
+    <div class="tools"><a class="btn primary" href="${esc(gh)}" target="_blank" rel="noopener">Open request on GitHub</a><button class="btn" data-act="copy-req" data-url="${esc(gh)}">Copy request link to send</button><button class="btn ghost" data-act="close-req">Close</button></div></div>`;
+}
+function renderDashboard() {
+  const p = P();
+  const all = mine(p);
+  const buyz = all.filter(s => A[s] && A[s].ok && A[s].sig.startsWith("BUY-ZONE")).sort((a, b) => A[a].vs200 - A[b].vs200);
+  const ch = D.changes.filter(([k]) => all.includes(k));
+  const title = p.title || (p.name ? `${p.name}'s radar` : "My radar");
+  const people = Object.values(profiles);
+  const unused = Object.keys(T).filter(k => !p.sec.some(s => s.t === k));
+  const a = p.answers || { risk: "balanced", style: "mix", region: "eu" };
+  const picks = p.picks || [];
+  const sections = p.sec.map((sec, i) => {
+    const t = T[sec.t]; if (!t) return "";
+    const more = t.items.filter(s => A[s] && A[s].ok && !sec.s.includes(s));
+    return `<section class="theme" id="t-${esc(sec.t)}">
+      <div class="theme-head"><div><div class="title-row"><h2>${esc(t.title)}</h2><button class="btn ghost small" data-act="rm-sec" data-sec="${i}">Remove theme</button></div>
+        <p class="blurb">${esc(t.belief)}. ${esc(t.blurb)}</p><div class="chips">${chips(sec.s)}</div></div>${themeChart(t.title, sec.s)}</div>
+      ${t.notes ? `<p class="note">${esc(t.notes)}</p>` : ""}
+      ${sec.s.length ? table(sec.s, i) : '<p class="muted">Nothing tracked in this theme. Add ideas below.</p>'}
+      ${more.length ? `<details class="more"><summary class="muted">More ideas in this theme (${more.length})</summary><div class="idea-list">${more.map(s => `<div class="idea"><div><b>${esc(s)}</b> ${sigChip(A[s].sig)}<small>${esc(A[s].name)} · ${esc(A[s].what)} · ${RISK[A[s].risk]}</small></div><button class="btn" data-act="add-sec" data-sec="${i}" data-sym="${esc(s)}" aria-label="Add ${esc(s)} to ${esc(t.title)}">+</button></div>`).join("")}</div></details>` : ""}
+    </section>`;
+  }).join("");
+  app.innerHTML = `
+  <header>
+    <div class="headrow"><div style="display:grid;gap:8px"><span class="eyebrow">Theme Radar · personal dashboard</span><h1>${esc(title)}</h1></div>
+      <div class="tools">
+        <label class="sr" for="who" style="position:absolute;left:-9999px">Whose radar</label>
+        <select id="who" data-act="switch" aria-label="Whose radar">${people.map(q => `<option value="${esc(q.id)}" ${q.id === p.id ? "selected" : ""}>${esc(q.title || (q.name ? q.name + "'s radar" : "My radar"))}</option>`).join("")}<option value="__new">+ Add a person on this device…</option></select>
+        <button class="btn" data-act="edit">Edit my interests</button>
+        <button class="btn" data-act="mylink" title="Open your radar on another device">My link</button>
+        <button class="btn primary" data-act="share">Share with someone</button>
+      </div></div>
+    <div class="top"><span>Updated <b>${esc(D.updated)}</b></span><span>S&amp;P 500 (SPY) <b>${price(D.spy.price)}</b> · 1m ${pct(D.spy.m1)} · 6m ${pct(D.spy.m6)}</span></div>
+  </header>
+  <div class="summary">
+    <div class="box"><h3>In the buy zone now</h3><div>${buyz.map(s => `<b>${esc(s)}</b>`).join(", ") || '<span class="muted">none of yours today</span>'}</div><p class="muted small" style="margin:6px 0 0">Above 200DMA, profitable, not overheated. Still needs your own checks.</p></div>
+    <div class="box"><h3>Changed since last update</h3><ul>${ch.map(([k, x, y]) => `<li><b>${esc(k)}</b> ${esc(x)} → <b>${esc(y)}</b></li>`).join("") || '<li class="muted">No signal changes since the last update.</li>'}</ul></div>
+    <div class="box"><h3>How to read the signals</h3><div class="chips"><span class="sig s-buy">BUY-ZONE</span><span class="sig s-ext">EXTENDED</span><span class="sig s-spec">SPECULATIVE</span><span class="sig s-wait">WAIT</span></div><p class="muted small" style="margin:6px 0 0">EXTENDED = &gt;25% above 200DMA or P/E &gt;30 (don't chase). SPECULATIVE = no profits. WAIT = below 200DMA. Funds and crypto are judged on trend only.</p></div>
+  </div>
+  <div class="box search">
+    <h3><label for="q">Track something new</label></h3>
+    <input id="q" type="search" placeholder="Search stocks, ETFs, crypto: nvidia, gold, VWCE, bitcoin, defence…" autocomplete="off" value="${esc(searchQ)}" maxlength="60">
+    <div class="results" id="results">${searchResults()}</div>
+    <div id="reqpanel">${requestPanel()}</div>
+  </div>
+  <section class="theme" id="t-picks">
+    <div><h2>My picks</h2><p class="blurb">Anything you added yourself with the search box.</p><div class="chips">${chips(picks)}</div></div>
+    ${picks.length ? table(picks, -1) : '<p class="note muted">Nothing here yet. Search above and press <b>+ Add</b>.</p>'}
+  </section>
+  ${sections}
+  ${unused.length ? `<section class="theme"><div><h2>Add another theme</h2><p class="blurb">Other beliefs about the future, each with starting ideas matched to how you invest.</p></div>
+    <div class="idea-list">${unused.map(k => `<div class="idea"><div><b style="font-family:var(--display)">${esc(T[k].title)}</b><small>${esc(T[k].belief)}</small></div><button class="btn" data-act="add-theme" data-t="${k}" aria-label="Add theme ${esc(T[k].title)}">+</button></div>`).join("")}</div></section>` : ""}
+  <footer>Prices: Yahoo Finance, daily closes, updated every weekday after the US close; non-US tickers in local currency. Signals are mechanical research flags (trend, valuation, momentum), not buy orders. Your setup is stored only in this browser and in your personal link. Not financial advice.</footer>`;
+  const qi = document.getElementById("q");
+  qi.addEventListener("input", () => { searchQ = qi.value; document.getElementById("results").innerHTML = searchResults(); });
+  qi.addEventListener("keydown", e => { if (e.key === "Enter") { const b = document.querySelector("#results [data-act=add]"); if (b) b.click(); } });
+  document.getElementById("who").addEventListener("change", e => {
+    if (e.target.value === "__new") { startOnboarding(false); return; }
+    activeId = e.target.value; save(); searchQ = ""; reqQ = ""; render();
+  });
+}
+
+function render() {
+  if (ob) return renderOnboarding();
+  if (!P()) { activeId = null; return startOnboarding(false); }
+  renderDashboard();
+}
+function update(fn, msg) { fn(P()); save(); const y = window.scrollY; render(); window.scrollTo(0, y); if (msg) toast(msg); }
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.tagName === "SELECT") return;
+  const act = b.dataset.act;
+  if (act === "ob-next") { readStep(); if (ob.step === 2 && !ob.beliefs.size) return toast("Pick at least one belief."); ob.step++; render(); window.scrollTo(0, 0); }
+  else if (act === "ob-back") { readStep(); ob.step--; render(); window.scrollTo(0, 0); }
+  else if (act === "ob-finish") finishOnboarding();
+  else if (act === "cancel-ob") { ob = null; render(); }
+  else if (act === "original") { const p = originalProfile(); profiles[p.id] = p; activeId = p.id; ob = null; save(); render(); }
+  else if (act === "edit") startOnboarding(true);
+  else if (act === "add") { const s = b.dataset.sym; update(p => { p.picks = uniq([...(p.picks || []), s]); }, `${s} added to My picks.`); }
+  else if (act === "add-sec") { const s = b.dataset.sym; update(p => { p.sec[+b.dataset.sec].s.push(s); }, `${s} added.`); }
+  else if (act === "rm") { const s = b.dataset.sym, i = +b.dataset.sec; update(p => { if (i < 0) p.picks = p.picks.filter(x => x !== s); else p.sec[i].s = p.sec[i].s.filter(x => x !== s); }, `Stopped tracking ${s.replace(/^\?/, "")}.`); }
+  else if (act === "rm-sec") { const i = +b.dataset.sec, t = T[P().sec[i].t].title; if (confirm(`Remove the “${t}” theme from your dashboard?`)) update(p => { p.sec.splice(i, 1); }, `Removed ${t}.`); }
+  else if (act === "add-theme") { const k = b.dataset.t; update(p => { p.sec.push({ t: k, s: recommend(k, p.answers || { risk: "balanced", style: "mix", region: "eu" }) }); }, `Added ${T[k].title}.`); setTimeout(() => { const el = document.getElementById("t-" + k); if (el) el.scrollIntoView({ behavior: "smooth" }); }, 50); }
+  else if (act === "req") { const q = b.dataset.q; reqQ = q; update(p => { if (!A[q.toUpperCase()]) p.picks = uniq([...(p.picks || []), "?" + q]); }); document.getElementById("reqpanel").scrollIntoView({ behavior: "smooth", block: "center" }); }
+  else if (act === "copy-req") copy(b.dataset.url, "Request link copied. Send it to whoever runs the radar.");
+  else if (act === "close-req") { reqQ = ""; render(); }
+  else if (act === "mylink") copy(linkFor(P()), "Your personal link is copied. Open it on another device (or bookmark it) to get this exact radar.");
+  else if (act === "share") {
+    const text = "I made a stock & crypto radar. Answer a few questions and it builds you your own dashboard:";
+    if (navigator.share) navigator.share({ title: "Theme Radar", text, url: BASE }).catch(() => {});
+    else copy(BASE, "Link copied. They get their own radar; none of your picks are shared.");
+  }
+});
+
+fromHash();
+Object.values(profiles).forEach(resolvePending); save();
+render();
+})();
+</script>
+</body>
+</html>
