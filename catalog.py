@@ -3,6 +3,7 @@ The idea catalog: every theme (a belief about the future) and the stocks, ETFs a
 that fit it. The onboarding page asks what someone believes and builds their starting
 dashboard from this list. Edit freely; use Yahoo Finance tickers.
 
+keywords: whole words or phrases; a trailing * matches any ending ("defen*" = defence, defense).
 Each item: (ticker, name, what it is, kind, risk, note)
   kind  S = stock, U = European-listed ETF/ETC (UCITS, buyable from the EU),
         E = US-listed ETF (usually NOT buyable by EU retail investors), C = crypto
@@ -15,7 +16,7 @@ CATALOG = {
         "title": "The whole world, steadily",
         "belief": "I just want to own the whole market and let time do the work",
         "blurb": "Broad index funds: thousands of companies in one purchase. The calm base most portfolios are built on.",
-        "keywords": ["safe", "steady", "index", "whole", "pension", "retire", "calm", "long term", "diversif"],
+        "keywords": ["safe*", "steady", "index", "indexes", "whole market", "whole world", "pension*", "retire*", "calm", "long term", "long-term", "diversif*", "passive", "boring"],
         "items": [
             ("VWCE.DE", "Vanguard FTSE All-World", "Whole world, ~3,700 firms", "U", 1, ""),
             ("IWDA.AS", "iShares Core MSCI World", "Developed markets", "U", 1, ""),
@@ -29,7 +30,7 @@ CATALOG = {
         "title": "AI everywhere",
         "belief": "Artificial intelligence will change almost every job and industry",
         "blurb": "The companies building and selling AI: models, cloud, software and the chips underneath.",
-        "keywords": ["ai", "artificial", "intelligen", "chatgpt", "claude", "machine", "software", "computer", "tech"],
+        "keywords": ["ai", "a.i.", "artificial intelligence", "intelligen*", "chatgpt", "claude", "gemini", "machine learning", "llm*", "software", "computer*", "tech", "technology", "automation of jobs", "algorithm*"],
         "items": [
             ("XAIX.DE", "Xtrackers AI & Big Data", "AI fund (UCITS)", "U", 1, ""),
             ("MSFT", "Microsoft", "Cloud + AI software", "S", 1, ""),
@@ -45,7 +46,7 @@ CATALOG = {
         "title": "Chips are the new oil",
         "belief": "Computer chips will be the most important resource of the next decade",
         "blurb": "Semiconductors: the machines that make chips, the factories, and the designers.",
-        "keywords": ["chip", "semiconductor", "taiwan", "silicon", "hardware"],
+        "keywords": ["chip*", "semiconductor*", "taiwan", "silicon", "hardware", "nvidia", "processor*"],
         "items": [
             ("VVSM.DE", "VanEck Semiconductor", "Chip fund (UCITS)", "U", 1, ""),
             ("ASML", "ASML", "Chip-making machines", "S", 2, "✅ Nasdaq/AMS"),
@@ -60,7 +61,7 @@ CATALOG = {
         "belief": "AI will run short of electricity, power plants and grid",
         "blurb": "Power, grid and chips that AI build-outs are short of. Basket from the monthly bottleneck scoreboard.",
         "notes": "3 Dec scoreboard: power / permitted data-center sites is the #1 constraint; memory is amber (glut fears).",
-        "keywords": ["electric", "power", "grid", "energy demand", "data center", "datacenter", "bottleneck"],
+        "keywords": ["electricity", "electric grid", "power grid", "grid", "grids", "power plant*", "power shortage*", "energy demand", "data center*", "datacenter*", "data centre*", "bottleneck*", "blackout*", "energy prices", "energy getting more expensive", "expensive energy"],
         "items": [
             ("NVDA", "Nvidia", "AI chips (bellwether)", "S", 2, "✅ Nasdaq"),
             ("GEV", "GE Vernova", "Gas turbines / grid", "S", 2, "✅ NYSE"),
@@ -79,7 +80,7 @@ CATALOG = {
         "belief": "Hacking and cyber war will keep growing, so defence spending will too",
         "blurb": "Security software. Breaches and the Dec 2026 post-quantum warning push budgets up.",
         "notes": "2 Dec: NSA/CISA plus Anthropic, OpenAI, Google, Microsoft and others urged a fast move to post-quantum encryption. The sector jumped 7-16% in one day, so most names are EXTENDED.",
-        "keywords": ["cyber", "hack", "security", "privacy", "encrypt", "scam"],
+        "keywords": ["cyber*", "hack*", "hacker*", "security", "privacy", "encrypt*", "phishing", "online fraud", "ransomware", "data breach*", "identity theft"],
         "items": [
             ("WCBR.L", "WisdomTree Cybersecurity", "Sector ETF (UCITS)", "U", 1, "✅ UCITS - check KID"),
             ("CRWD", "CrowdStrike", "Endpoint security", "S", 2, "✅ Nasdaq"),
@@ -97,7 +98,7 @@ CATALOG = {
         "belief": "Quantum computers will become real and break today's encryption",
         "blurb": "Quantum computers and the companies selling quantum-safe encryption. Early stage: most have no profits yet.",
         "notes": "These are pure-play lottery tickets: big revenue multiples, no profits, 50-70% below highs. Post-quantum crypto names (LAES, ARQQ) spiked 27-49% on the news.",
-        "keywords": ["quantum", "qubit"],
+        "keywords": ["quantum", "qubit*"],
         "items": [
             ("QNTM.L", "VanEck Quantum", "Sector ETF (UCITS)", "U", 2, "⚠ check KID for TSMC/non-OECD"),
             ("IBM", "IBM", "Quantum + profitable core", "S", 1, "✅ NYSE"),
@@ -114,7 +115,7 @@ CATALOG = {
         "title": "Clean energy wins",
         "belief": "Solar, wind and batteries will replace oil and gas",
         "blurb": "Renewable power producers and equipment makers. Long-term story, bumpy ride (interest rates matter a lot).",
-        "keywords": ["climate", "solar", "wind", "green", "renewable", "clean", "battery", "electric car", "ev", "planet"],
+        "keywords": ["climate", "solar", "wind power", "wind farm*", "wind turbine*", "green energy", "green", "renewable*", "clean energy", "batter*", "electric car*", "electric vehicle*", "ev", "evs", "planet", "carbon", "co2", "global warming", "fossil fuel*"],
         "items": [
             ("IQQH.DE", "iShares Global Clean Energy", "Clean energy fund (UCITS)", "U", 2, ""),
             ("NEE", "NextEra Energy", "Biggest US renewables utility", "S", 1, ""),
@@ -129,7 +130,7 @@ CATALOG = {
         "title": "Nuclear comeback",
         "belief": "Nuclear power will make a big comeback",
         "blurb": "Uranium miners, reactor builders and nuclear utilities, including small modular reactors.",
-        "keywords": ["nuclear", "uranium", "reactor", "atom"],
+        "keywords": ["nuclear", "uranium", "reactor*", "atomic", "smr", "smrs", "fusion"],
         "items": [
             ("NUKL.DE", "VanEck Uranium & Nuclear", "Nuclear fund (UCITS)", "U", 2, ""),
             ("URNU.DE", "Global X Uranium", "Uranium miners fund (UCITS)", "U", 2, ""),
@@ -145,7 +146,7 @@ CATALOG = {
         "title": "Longer lives, better medicine",
         "belief": "People will live longer, and healthcare and new drugs will boom",
         "blurb": "Ageing populations, weight-loss drugs and robotic surgery. Defensive sector that also grows.",
-        "keywords": ["health", "medic", "drug", "age", "aging", "ageing", "old", "longev", "weight", "doctor", "hospital", "pharma", "biotech"],
+        "keywords": ["health*", "medic*", "drug*", "ageing", "aging", "older", "old people", "elderly", "longev*", "live longer", "weight loss", "weight-loss", "obesity", "ozempic", "wegovy", "doctor*", "hospital*", "pharma*", "biotech*", "cancer", "disease*", "surgery"],
         "items": [
             ("QDVG.DE", "iShares S&P 500 Health Care", "Healthcare fund (UCITS)", "U", 1, ""),
             ("LLY", "Eli Lilly", "Weight-loss + diabetes drugs", "S", 2, ""),
@@ -160,7 +161,7 @@ CATALOG = {
         "title": "Rearmament",
         "belief": "Europe and the world will spend much more on defence",
         "blurb": "Defence contractors in Europe and the US. Budgets are rising for years, but valuations already reflect a lot.",
-        "keywords": ["war", "defen", "military", "army", "weapon", "russia", "ukraine", "china", "nato", "geopolit", "conflict"],
+        "keywords": ["war", "wars", "defen*", "military", "army", "armies", "weapon*", "rearm*", "re-arm*", "russia*", "ukrain*", "nato", "geopolit*", "conflict*", "missile*", "drones", "tank", "tanks", "china and taiwan", "invasion"],
         "items": [
             ("WDEF.L", "WisdomTree Europe Defence", "European defence fund (UCITS)", "U", 2, ""),
             ("DFEN.DE", "VanEck Defense", "Global defence fund (UCITS)", "U", 2, ""),
@@ -176,7 +177,7 @@ CATALOG = {
         "title": "Digital money",
         "belief": "Bitcoin and crypto will become a normal part of money",
         "blurb": "Coins themselves plus companies that live off crypto. Very volatile: 50%+ drops happen.",
-        "keywords": ["crypto", "bitcoin", "btc", "ethereum", "blockchain", "digital money", "money printing"],
+        "keywords": ["crypto*", "bitcoin*", "btc", "ethereum", "eth", "blockchain*", "digital money", "digital currency", "money printing", "solana", "defi"],
         "items": [
             ("BTC-EUR", "Bitcoin", "Coin (EUR price)", "C", 3, ""),
             ("ETH-EUR", "Ethereum", "Coin (EUR price)", "C", 3, ""),
@@ -190,7 +191,7 @@ CATALOG = {
         "title": "Space economy",
         "belief": "Space will become a real industry: satellites, rockets, internet from orbit",
         "blurb": "Launch, satellites and space communications. Mostly young companies, so high risk.",
-        "keywords": ["space", "rocket", "satellite", "mars", "moon", "orbit", "starlink"],
+        "keywords": ["space", "rocket*", "satellite*", "mars", "orbit*", "starlink", "spacex", "astronaut*"],
         "items": [
             ("JEDI.DE", "VanEck Space Innovators", "Space fund (UCITS)", "U", 2, ""),
             ("RKLB", "Rocket Lab", "Small rockets + satellites", "S", 3, ""),
@@ -204,7 +205,7 @@ CATALOG = {
         "title": "Robots & automation",
         "belief": "Robots and automation will do much more of the physical work",
         "blurb": "Factory robots, surgical robots, warehouse automation and humanoid hopes.",
-        "keywords": ["robot", "automat", "factory", "humanoid", "self-driving", "autonomous", "tesla"],
+        "keywords": ["robot*", "automat*", "factory", "factories", "humanoid*", "self-driving", "autonomous", "tesla", "machines doing", "manufacturing"],
         "items": [
             ("2B76.DE", "iShares Automation & Robotics", "Robotics fund (UCITS)", "U", 1, ""),
             ("ABBN.SW", "ABB", "Industrial robots (Switzerland)", "S", 1, ""),
@@ -220,7 +221,7 @@ CATALOG = {
         "title": "Gold & real assets",
         "belief": "Inflation and debt will make gold and real things more valuable",
         "blurb": "Physical gold funds and gold miners: protection when money loses value or markets panic.",
-        "keywords": ["gold", "inflation", "debt", "crash", "crisis", "silver", "protect", "hedge", "real asset"],
+        "keywords": ["gold", "inflation", "debt", "debts", "crisis", "silver", "hedge", "real asset*", "money losing value", "currency collapse", "printing money", "hyperinflation"],
         "items": [
             ("4GLD.DE", "Xetra-Gold", "Physical gold (EU)", "U", 1, ""),
             ("SGLN.L", "iShares Physical Gold", "Physical gold (London)", "U", 1, ""),
@@ -234,7 +235,7 @@ CATALOG = {
         "title": "India & emerging markets rise",
         "belief": "India and other emerging countries will grow faster than the West",
         "blurb": "Young, fast-growing economies. Higher growth, more political and currency risk.",
-        "keywords": ["india", "emerging", "asia", "africa", "latin", "brazil", "developing", "young population"],
+        "keywords": ["india*", "emerging", "asia*", "africa*", "latin america*", "brazil*", "developing countries", "young population*", "global south", "indonesia*", "vietnam*"],
         "items": [
             ("IS3N.DE", "iShares Core MSCI EM IMI", "Emerging markets fund (UCITS)", "U", 1, ""),
             ("QDV5.DE", "iShares MSCI India", "India fund (UCITS)", "U", 2, ""),
@@ -248,7 +249,7 @@ CATALOG = {
         "title": "Water & food",
         "belief": "Clean water and food will become scarcer and more valuable",
         "blurb": "Water utilities, pipes and treatment, and farm technology. Slow, steady and defensive.",
-        "keywords": ["water", "food", "farm", "drought", "agricultur", "population"],
+        "keywords": ["water", "food", "farm*", "drought*", "agricultur*", "population growth", "famine", "fertili*", "crop*"],
         "items": [
             ("IQQQ.DE", "iShares Global Water", "Water fund (UCITS)", "U", 1, ""),
             ("XYL", "Xylem", "Water pumps + treatment", "S", 1, ""),

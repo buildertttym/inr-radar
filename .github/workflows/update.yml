@@ -1,11 +1,22 @@
-# Rebuilds the INR Theme Radar every weekday after the US close and publishes it on GitHub Pages.
-# Free on a public repo. Runs whether or not you have a Claude subscription.
+# Rebuilds the Theme Radar and publishes it on GitHub Pages. Free on a public repo,
+# runs whether or not you have a Claude subscription.
+#
+#   every 15 min, 07:00-22:00 UTC Mon-Fri  -> quick price refresh (~1 min) while EU/US markets are open
+#   every 2 hours on weekends              -> quick refresh (crypto trades 24/7)
+#   06:30 and 13:30 UTC Mon-Fri            -> full build: fundamentals, news, deep dives
+#   22:30 UTC Mon-Fri (after the US close) -> full build + the owner's daily email + saved signal history
+#   "Run workflow" button                  -> full build
+# GitHub may start scheduled runs a few minutes late when it is busy.
 name: Update INR Theme Radar
 
 on:
   schedule:
-    - cron: "30 22 * * 1-5"   # 22:30 UTC Mon-Fri = after the US close (23:30 Ljubljana)
-  workflow_dispatch: {}        # "Run workflow" button for a manual update
+    - cron: "*/15 7-21 * * 1-5"
+    - cron: "0 */2 * * 0,6"
+    - cron: "30 6 * * 1-5"
+    - cron: "30 13 * * 1-5"
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch: {}
 
 permissions:
   contents: write
@@ -24,15 +35,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: pip
       - run: pip install -r requirements.txt
-      - name: Build dashboard (and email if secrets are set)
+      - name: Pick the mode
+        id: mode
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          case "$SCHEDULE" in
+            "30 22 * * 1-5") echo "args=--email" >> "$GITHUB_OUTPUT"; echo "full=true" >> "$GITHUB_OUTPUT" ;;
+            "30 6 * * 1-5"|"30 13 * * 1-5"|"") echo "args=" >> "$GITHUB_OUTPUT"; echo "full=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "args=--quick" >> "$GITHUB_OUTPUT"; echo "full=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: Build the site
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           DASHBOARD_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
-        run: python dashboard.py --email
+        run: python dashboard.py ${{ steps.mode.outputs.args }}
       - name: Save signal history
+        if: steps.mode.outputs.full == 'true'
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
