@@ -16,6 +16,12 @@
       "name": "Argan, Inc.",
       "kind": "Stock",
       "query": "AGX"
+    },
+    {
+      "symbol": "UI",
+      "name": "Ubiquiti Inc.",
+      "kind": "Stock",
+      "query": "UI"
     }
   ]
 }
