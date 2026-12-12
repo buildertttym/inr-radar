@@ -660,8 +660,8 @@ function requestPanel() {
   const gh = `https://github.com/${D.repo}/issues/new?title=${encodeURIComponent("Add: " + reqQ)}&body=${encodeURIComponent("Requested from the Theme Radar. Press Create: the robot looks it up and adds it to the radar.")}`;
   return `<div class="req" role="region" aria-label="Request a new symbol">
     <p><b>“${esc(reqQ)}” is on your list as “waiting”.</b></p>
-    <p class="small"><b>If you run this radar:</b> press <i>Open request on GitHub</i>, then the green <i>Create</i> button. A robot finds the symbol, replies on GitHub with what it added, and rebuilds the site. Reload this page after about 3 minutes and it's there with prices and a deep dive.</p>
-    <p class="small muted"><b>Otherwise:</b> copy the request link and send it to whoever shared the radar with you; they open it and press Create.</p>
+    <p class="small">Press <i>Open request on GitHub</i>, then the green <i>Create</i> button (you need a free GitHub account).</p>
+    <p class="small muted"><b>If you run this radar</b>, it's added straight away: reload after about 3 minutes. <b>If someone shared it with you</b>, the owner gets a notification and approves it with one reply; it then appears here by itself. No GitHub account? Copy the request link and send it to them instead.</p>
     <div class="tools"><a class="btn primary" href="${esc(gh)}" target="_blank" rel="noopener">Open request on GitHub</a><button class="btn" data-act="copy-req" data-url="${esc(gh)}">Copy request link to send</button><button class="btn ghost" data-act="close-req">Close</button></div></div>`;
 }
 function freshness() {

@@ -54,7 +54,8 @@ They then see ideas scored for them personally: risk fit, funds vs stocks, ideas
 Search first: everything in `catalog.py` (and everything added before) is there. If it isn't, press **Request it**. It's put on that person's list as "waiting", and:
 
 - **You (the repo owner):** press **Open request on GitHub**, then **Create**. The *Update my picks* workflow looks it up on Yahoo Finance (ticker or plain name), adds it to `watchlist.json`, replies on the issue, closes it and rebuilds the site. About 2 minutes later it has data, and the "waiting" entry turns into the real symbol automatically.
-- **Anyone else (e.g. your dad):** press **Copy request link to send** and send it to you; you open it and press **Create**. Only issues you open are processed, so strangers can't change anything.
+- **Anyone else with a GitHub account (e.g. your dad):** they press **Open request on GitHub** and **Create**. GitHub notifies you, the bot labels it **needs approval** and asks you on the issue. Open it (the **Issues** tab, filter by the *needs approval* label, or the notification on your phone) and reply **`approve`** to add it, or **`reject`** to close it. Nothing from anyone else is ever processed without your reply.
+- **Anyone without a GitHub account:** they press **Copy request link to send** and send it to you; you open it and press **Create**.
 
 Your daily email (if set up) covers the three original themes plus everything in `watchlist.json`.
 
