@@ -18,9 +18,9 @@ permissions:
   issues: write
   actions: write
 
-concurrency:
-  group: radar-watchlist
-  cancel-in-progress: false
+# No concurrency group: GitHub keeps only ONE waiting run per group and cancels the rest,
+# which dropped approvals sent in quick succession. Instead the save step below retries
+# on top of the newest watchlist until its push goes through.
 
 jobs:
   # someone else asked: tell them it's waiting, and tell the owner how to approve
@@ -85,22 +85,24 @@ jobs:
         run: pip install -r requirements.txt
       - id: wl
         if: steps.decide.outputs.do == 'approve'
-        name: Add or remove the symbol
+        name: Add or remove the symbol and save it
         env:
           ISSUE_TITLE: ${{ github.event.issue.title }}
-          RESULT_FILE: ${{ runner.temp }}/result.md
-        run: python manage_watchlist.py
-      - name: Save watchlist
-        if: steps.wl.outputs.changed == 'true'
-        env:
           ISSUE_NUMBER: ${{ github.event.issue.number }}
+          RESULT_FILE: ${{ runner.temp }}/result.md
         run: |
           git config user.name "radar-bot"
           git config user.email "radar-bot@users.noreply.github.com"
-          git add watchlist.json
-          git commit -m "Radar: update from issue #$ISSUE_NUMBER"
-          git pull --rebase
-          git push
+          branch="${{ github.event.repository.default_branch }}"
+          for try in 1 2 3 4 5 6; do
+            git fetch -q origin "$branch" && git reset -q --hard "origin/$branch"
+            out=$(mktemp); GITHUB_OUTPUT="$out" python manage_watchlist.py
+            if ! grep -q "changed=true" "$out"; then echo "changed=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+            git add watchlist.json && git commit -q -m "Radar: update from issue #$ISSUE_NUMBER"
+            if git push -q origin "HEAD:$branch"; then echo "changed=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+            echo "push raced with another update, retrying ($try)"; sleep $((try * 3))
+          done
+          echo "Could not save after several tries — please reply approve again." > "$RESULT_FILE"; exit 1
       - name: Rebuild the site
         if: steps.wl.outputs.changed == 'true'
         env:
