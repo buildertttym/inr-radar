@@ -23,16 +23,26 @@ This page rebuilds itself every weekday after the US market closes, on GitHub's 
    - `MAIL_TO`: where the email should go (for example, the same address)
 3. Next weekday you'll get a short email with every signal and a link to the dashboard.
 
+## How fresh are the prices?
+
+- **Stocks and funds:** rebuilt about every 15 minutes, 07:00-22:00 UTC on weekdays (European and US market hours), and every 2 hours at weekends. An open page re-reads the new prices every 3 minutes without reloading. Yahoo's data for some exchanges is itself ~15 minutes delayed, and GitHub sometimes starts scheduled runs a few minutes late. It isn't tick-by-tick: free tick-by-tick stock data needs a paid data feed.
+- **Crypto:** live. The page asks Binance directly every 20 seconds.
+- **Full refresh** (fundamentals, analysts, news, deep dives): 06:30, 13:30 and 22:30 UTC on weekdays. **Actions → Update INR Theme Radar → Run workflow** forces one (choose *quick* for prices only).
+
+## Deep dives
+
+Tap any name (in My picks, a theme, the search results or the buy-zone box) to open its deep dive: a "good vs bad" checklist built from real numbers with fixed rules, a price chart with 50- and 200-day averages, technicals (RSI, MACD, trend crosses, support/resistance, volatility, drawdown, returns), business and valuation numbers, analyst ratings and targets, fund facts and top holdings, and the latest headlines. Deep-dive links can be shared: `…/inr-radar/#a=NVDA`.
+
 ## Sharing it: everyone gets their own radar
 
 Send the link to anyone (use **Share with someone** on the page). The first time they open it, a short onboarding asks:
 
 1. their first name,
-2. what they think the world looks like in 10 years (free text; keywords pre-select the next step),
+2. what they think the world looks like in 10 years, in their own words. The page reads it with clear rules: beliefs ("Europe will re-arm"), doubts ("I don't believe in AI", "crypto is a scam"), companies they like or dislike, and hints about risk, funds vs stocks and where they live. It pre-fills the next steps and shows exactly which words it used,
 3. which beliefs about the future they share (AI, defence, healthcare, gold, crypto, clean energy, nuclear, robots, space, emerging markets, water, chips, cybersecurity, quantum, or "just the whole market"),
 4. how much risk they can stomach, funds vs single companies, and whether they invest from Europe (then only UCITS funds they can actually buy are suggested).
 
-They then see starting ideas for each belief (with the current signal and risk level), tick what they want, and get their own dashboard. They can add or remove anything, add more themes, and search the whole list of ~110 stocks, ETFs and coins.
+They then see ideas scored for them personally: risk fit, funds vs stocks, ideas that fit several of their beliefs, companies they mentioned, European listings for EU investors, and today's signals. Doubted themes and disliked companies rank lower or are left out. Each idea says why it was picked. They tick what they want and get their own dashboard. They can add or remove anything, add more themes, and search the whole list of ~110 stocks, ETFs and coins.
 
 - **Private and separate:** each person's setup is stored only in their own browser. Nothing is sent anywhere, and nobody sees anyone else's picks.
 - **Other devices:** **My link** copies a personal link that contains their whole setup. Opening it on a phone or another computer loads the same radar. Bookmark it.
