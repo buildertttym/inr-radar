@@ -52,6 +52,12 @@
       "name": "Tradr 2X Long Innovation 100 Mo",
       "kind": "ETF",
       "query": "MQQQ"
+    },
+    {
+      "symbol": "SXRV.DE",
+      "name": "iShsVII-NASDAQ 100 UCITS ETF  R",
+      "kind": "ETF",
+      "query": "SXRV"
     }
   ]
 }
