@@ -28,6 +28,12 @@
       "name": "Nebius Group N.V.",
       "kind": "Stock",
       "query": "NBIS"
+    },
+    {
+      "symbol": "IREN",
+      "name": "IREN LIMITED",
+      "kind": "Stock",
+      "query": "IREN"
     }
   ]
 }
