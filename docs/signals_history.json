@@ -37,7 +37,7 @@
  "S": "EXTENDED",
  "HO.PA": "BUY-ZONE (RSI hot)",
  "QNTM.L": "WAIT",
- "IBM": "BUY-ZONE",
+ "IBM": "BUY-ZONE (RSI hot)",
  "HON": "WAIT",
  "IONQ": "WAIT",
  "RGTI": "WAIT",
@@ -83,6 +83,7 @@
  "RKLB": "WAIT",
  "ASTS": "WAIT",
  "IRDM": "EXTENDED",
+ "PL": "WAIT",
  "UFO": "WAIT",
  "2B76.DE": "WAIT",
  "ABBN.SW": "WAIT",
@@ -98,7 +99,6 @@
  "GLD": "WAIT",
  "GDX": "WAIT",
  "QDV5.DE": "BUY-ZONE (RSI hot)",
- "HDB": "BUY-ZONE",
  "INFY": "BUY-ZONE",
  "MELI": "WAIT",
  "INDA": "BUY-ZONE",
@@ -111,5 +111,10 @@
  "VOO": "WAIT",
  "AGX": "WAIT",
  "UI": "EXTENDED",
- "NBIS": "WAIT"
+ "NBIS": "WAIT",
+ "IREN": "WAIT",
+ "IART.DE": "WAIT",
+ "ARTY": "WAIT",
+ "MQQQ": "WAIT",
+ "SXRV.DE": "WAIT"
 }
