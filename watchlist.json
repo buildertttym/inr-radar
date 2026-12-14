@@ -46,6 +46,12 @@
       "name": "iShares Future AI & Tech ETF",
       "kind": "ETF",
       "query": "ARTY"
+    },
+    {
+      "symbol": "MQQQ",
+      "name": "Tradr 2X Long Innovation 100 Mo",
+      "kind": "ETF",
+      "query": "MQQQ"
     }
   ]
 }
