@@ -58,6 +58,12 @@
       "name": "iShsVII-NASDAQ 100 UCITS ETF  R",
       "kind": "ETF",
       "query": "SXRV"
+    },
+    {
+      "symbol": "VGLA.DE",
+      "name": "V.F.P.-VANGUARD FTSE G.A.U.ETFR",
+      "kind": "ETF",
+      "query": "VGLA"
     }
   ]
 }
