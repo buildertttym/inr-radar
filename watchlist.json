@@ -22,6 +22,12 @@
       "name": "Ubiquiti Inc.",
       "kind": "Stock",
       "query": "UI"
+    },
+    {
+      "symbol": "NBIS",
+      "name": "Nebius Group N.V.",
+      "kind": "Stock",
+      "query": "NBIS"
     }
   ]
 }
