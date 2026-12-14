@@ -34,6 +34,12 @@
       "name": "IREN LIMITED",
       "kind": "Stock",
       "query": "IREN"
+    },
+    {
+      "symbol": "IART.DE",
+      "name": "iShsIII-AI Innovation Act.ETF R",
+      "kind": "ETF",
+      "query": "IART.DE"
     }
   ]
 }
