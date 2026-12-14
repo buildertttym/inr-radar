@@ -40,6 +40,12 @@
       "name": "iShsIII-AI Innovation Act.ETF R",
       "kind": "ETF",
       "query": "IART.DE"
+    },
+    {
+      "symbol": "ARTY",
+      "name": "iShares Future AI & Tech ETF",
+      "kind": "ETF",
+      "query": "ARTY"
     }
   ]
 }
