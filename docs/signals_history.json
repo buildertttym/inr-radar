@@ -3,7 +3,6 @@
  "IWDA.AS": "BUY-ZONE",
  "SXR8.DE": "BUY-ZONE",
  "EQQQ.DE": "WAIT",
- "IS3N.DE": "WAIT",
  "VT": "WAIT",
  "XAIX.DE": "BUY-ZONE",
  "MSFT": "WAIT",
@@ -68,7 +67,7 @@
  "WDEF.L": "BUY-ZONE (RSI hot)",
  "DFEN.DE": "BUY-ZONE (RSI hot)",
  "RHM.DE": "WAIT",
- "BA.L": "BUY-ZONE (RSI hot)",
+ "BA.L": "BUY-ZONE",
  "SAAB-B.ST": "EXTENDED",
  "LDO.MI": "BUY-ZONE (RSI hot)",
  "LMT": "BUY-ZONE",
@@ -119,5 +118,7 @@
  "MQQQ": "WAIT",
  "SXRV.DE": "WAIT",
  "VGLA.DE": "NO DATA",
- "VUAA.L": "WAIT"
+ "VUAA.L": "WAIT",
+ "VEUR.AS": "BUY-ZONE",
+ "AVWS.DE": "WAIT"
 }
