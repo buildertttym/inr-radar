@@ -64,6 +64,12 @@
       "name": "V.F.P.-VANGUARD FTSE G.A.U.ETFR",
       "kind": "ETF",
       "query": "VGLA"
+    },
+    {
+      "symbol": "VUAA.L",
+      "name": "VANGUARD FUNDS PLC VANGUARD S&P",
+      "kind": "ETF",
+      "query": "VUAA"
     }
   ]
 }
