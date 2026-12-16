@@ -76,6 +76,12 @@
       "name": "VANGUARD FTSE Developed Europe ",
       "kind": "ETF",
       "query": "VEUR"
+    },
+    {
+      "symbol": "AVWS.DE",
+      "name": "Amern Cent.Av.Gl Sm.Cap Vl.ETFR",
+      "kind": "ETF",
+      "query": "AVWS.DE"
     }
   ]
 }
