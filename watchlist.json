@@ -70,6 +70,12 @@
       "name": "VANGUARD FUNDS PLC VANGUARD S&P",
       "kind": "ETF",
       "query": "VUAA"
+    },
+    {
+      "symbol": "VEUR.AS",
+      "name": "VANGUARD FTSE Developed Europe ",
+      "kind": "ETF",
+      "query": "VEUR"
     }
   ]
 }
