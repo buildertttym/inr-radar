@@ -1,5 +1,5 @@
 {
- "VWCE.DE": "BUY-ZONE",
+ "VWCE.DE": "WAIT",
  "IWDA.AS": "BUY-ZONE",
  "SXR8.DE": "BUY-ZONE",
  "EQQQ.DE": "WAIT",
@@ -118,5 +118,6 @@
  "ARTY": "WAIT",
  "MQQQ": "WAIT",
  "SXRV.DE": "WAIT",
- "VGLA.DE": "NO DATA"
+ "VGLA.DE": "NO DATA",
+ "VUAA.L": "WAIT"
 }
