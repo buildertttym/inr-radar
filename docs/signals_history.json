@@ -23,7 +23,7 @@
  "VST": "WAIT",
  "CEG": "WAIT",
  "BE": "WAIT",
- "6501.T": "BUY-ZONE",
+ "6501.T": "EXTENDED",
  "PWR": "WAIT",
  "IBE.MC": "BUY-ZONE",
  "SNDK": "WAIT",
