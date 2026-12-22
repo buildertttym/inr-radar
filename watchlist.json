@@ -88,6 +88,12 @@
       "name": "Bitcoin USD",
       "kind": "Crypto",
       "query": "BTC-USD"
+    },
+    {
+      "symbol": "ETH-USD",
+      "name": "Ethereum USD",
+      "kind": "Crypto",
+      "query": "ETH-USD"
     }
   ]
 }
