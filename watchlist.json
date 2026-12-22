@@ -82,6 +82,12 @@
       "name": "Amern Cent.Av.Gl Sm.Cap Vl.ETFR",
       "kind": "ETF",
       "query": "AVWS.DE"
+    },
+    {
+      "symbol": "BTC-USD",
+      "name": "Bitcoin USD",
+      "kind": "Crypto",
+      "query": "BTC-USD"
     }
   ]
 }
