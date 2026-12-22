@@ -14,6 +14,7 @@
  "PLTR": "EXTENDED",
  "AIQ": "WAIT",
  "VVSM.DE": "WAIT",
+ "ASML": "WAIT",
  "TSM": "WAIT",
  "AMD": "BUY-ZONE",
  "MU": "WAIT",
@@ -119,5 +120,6 @@
  "VGLA.DE": "NO DATA",
  "VUAA.L": "WAIT",
  "VEUR.AS": "BUY-ZONE",
- "AVWS.DE": "WAIT"
+ "AVWS.DE": "WAIT",
+ "BTC-USD": "WAIT"
 }
