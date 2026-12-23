@@ -65,8 +65,8 @@
  "ABBV": "BUY-ZONE",
  "UNH": "WAIT",
  "XLV": "BUY-ZONE",
- "WDEF.L": "BUY-ZONE (RSI hot)",
- "DFEN.DE": "BUY-ZONE (RSI hot)",
+ "WDEF.L": "BUY-ZONE",
+ "DFEN.DE": "BUY-ZONE",
  "RHM.DE": "WAIT",
  "BA.L": "BUY-ZONE",
  "SAAB-B.ST": "EXTENDED",
@@ -99,7 +99,7 @@
  "GDX": "WAIT",
  "QDV5.DE": "BUY-ZONE",
  "HDB": "BUY-ZONE",
- "INFY": "WAIT",
+ "INFY": "BUY-ZONE",
  "MELI": "WAIT",
  "INDA": "BUY-ZONE",
  "IQQQ.DE": "BUY-ZONE",
@@ -120,7 +120,7 @@
  "VGLA.DE": "NO DATA",
  "VUAA.L": "WAIT",
  "VEUR.AS": "BUY-ZONE",
- "AVWS.DE": "BUY-ZONE",
+ "AVWS.DE": "WAIT",
  "BTC-USD": "WAIT",
  "ETH-USD": "WAIT"
 }
