@@ -65,7 +65,7 @@
  "ABBV": "BUY-ZONE",
  "UNH": "WAIT",
  "XLV": "BUY-ZONE",
- "WDEF.L": "BUY-ZONE",
+ "WDEF.L": "BUY-ZONE (RSI hot)",
  "DFEN.DE": "BUY-ZONE (RSI hot)",
  "RHM.DE": "WAIT",
  "BA.L": "BUY-ZONE",
@@ -118,8 +118,7 @@
  "MQQQ": "WAIT",
  "SXRV.DE": "BUY-ZONE",
  "VGLA.DE": "NO DATA",
- "VUAA.L": "BUY-ZONE",
- "VEUR.AS": "BUY-ZONE",
+ "VUAA.L": "WAIT",
  "AVWS.DE": "BUY-ZONE",
  "BTC-USD": "WAIT",
  "ETH-USD": "WAIT"
